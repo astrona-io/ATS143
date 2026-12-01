@@ -12,6 +12,7 @@
 training:
   id: ATS143
   title: 'Podman Fundamentals: Containers And Images'
+  maturity: alpha
   description: Run and inspect containers, name, push and remove images, use Docker habits and Compose
     files with Podman, and free disk space safely.
 modules:
@@ -66,6 +67,13 @@ modules:
     tags:
     - podman
     - podman-run
+    resources:
+    - name: podman-run(1)
+      url: https://docs.podman.io/en/latest/markdown/podman-run.1.html
+    - name: podman-inspect(1)
+      url: https://docs.podman.io/en/latest/markdown/podman-inspect.1.html
+    - name: podman-rm(1)
+      url: https://docs.podman.io/en/latest/markdown/podman-rm.1.html
   - type: reading
     title: Run, Inspect And Remove A Web Server — Solution
     path: sections/section-010/module-10/labs/lab-01/solution.md
@@ -106,6 +114,15 @@ modules:
     tags:
     - podman
     - podman-images
+    resources:
+    - name: podman-tag(1)
+      url: https://docs.podman.io/en/latest/markdown/podman-tag.1.html
+    - name: podman-push(1)
+      url: https://docs.podman.io/en/latest/markdown/podman-push.1.html
+    - name: podman-untag(1)
+      url: https://docs.podman.io/en/latest/markdown/podman-untag.1.html
+    - name: podman-rmi(1)
+      url: https://docs.podman.io/en/latest/markdown/podman-rmi.1.html
   - type: reading
     title: Push Images From Two Registries To The Lab Registry — Solution
     path: sections/section-010/module-20/labs/lab-01/solution.md
@@ -149,6 +166,11 @@ modules:
     tags:
     - podman
     - podman-compose
+    resources:
+    - name: podman-compose(1)
+      url: https://docs.podman.io/en/latest/markdown/podman-compose.1.html
+    - name: podman-system-service(1)
+      url: https://docs.podman.io/en/latest/markdown/podman-system-service.1.html
   - type: reading
     title: Run A Compose Project And The Docker API With Podman — Solution
     path: sections/section-010/module-30/labs/lab-01/solution.md
@@ -190,6 +212,15 @@ modules:
     tags:
     - podman
     - podman-prune
+    resources:
+    - name: podman-container-prune(1)
+      url: https://docs.podman.io/en/latest/markdown/podman-container-prune.1.html
+    - name: podman-image-prune(1)
+      url: https://docs.podman.io/en/latest/markdown/podman-image-prune.1.html
+    - name: podman-rmi(1)
+      url: https://docs.podman.io/en/latest/markdown/podman-rmi.1.html
+    - name: podman-system-prune(1)
+      url: https://docs.podman.io/en/latest/markdown/podman-system-prune.1.html
   - type: reading
     title: Free Disk Space Without Losing Work — Solution
     path: sections/section-010/module-40/labs/lab-01/solution.md
