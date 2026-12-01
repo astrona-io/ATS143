@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 250" width="820" height="250" role="img" aria-labelledby="title desc">
+  <title id="title">Background and foreground containers</title>
+  <desc id="desc">podman run -d starts the container web and returns at once, so the terminal is free while nginx keeps running. podman run --rm -it attaches the terminal to a shell in the container until the shell exits; then the container ends and --rm removes it.</desc>
+  <style>
+    .box { fill: #f4f5f7; stroke: #5b6472; }
+    .ask { fill: #fff7e0; stroke: #b7791f; }
+    .ok { fill: #e3f5e8; stroke: #2f855a; }
+    .drop { fill: #fde8e8; stroke: #c53030; }
+    .blue { fill: #e6f0fb; stroke: #2b6cb0; }
+    .box, .ask, .ok, .drop, .blue { stroke-width: 1.5; }
+    .frame { fill: none; stroke: #9aa5b4; stroke-width: 1.5; stroke-dasharray: 5 4; }
+    text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 14px; fill: #1f2933; }
+    .code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; }
+    .label { font-size: 13px; font-weight: 600; fill: #7b8494; }
+    .small { font-size: 12px; fill: #52606d; }
+    .strong { font-weight: 600; }
+    .line { fill: none; stroke: #7b8494; stroke-width: 1.5; }
+    .okline { fill: none; stroke: #2f855a; stroke-width: 1.75; }
+    .dashed { fill: none; stroke: #c53030; stroke-width: 1.5; stroke-dasharray: 6 5; }
+  </style>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path fill="#7b8494" d="M0 0 L10 5 L0 10 z"/></marker>
+    <marker id="arrowok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path fill="#2f855a" d="M0 0 L10 5 L0 10 z"/></marker>
+    <marker id="arrowbad" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path fill="#c53030" d="M0 0 L10 5 L0 10 z"/></marker>
+  </defs>
+  <text x="20" y="30" class="label">BACKGROUND: podman run -d --name web -p 8080:80 nginx</text>
+  <rect class="box" x="20" y="45" width="170" height="56" rx="8"/><text x="105" y="69" text-anchor="middle" class="strong">your terminal</text><text x="105" y="89" text-anchor="middle" class="small">prompt back at once</text>
+  <path class="line" d="M190 73 H260" marker-end="url(#arrow)"/><text x="225" y="63" text-anchor="middle" class="code small">-d</text>
+  <rect class="ok" x="265" y="45" width="210" height="56" rx="8"/><text x="370" y="69" text-anchor="middle" class="strong">container web</text><text x="370" y="89" text-anchor="middle" class="small">nginx keeps running</text>
+  <path class="okline" d="M475 73 H545" marker-end="url(#arrowok)"/><text x="510" y="63" text-anchor="middle" class="code small">8080:80</text>
+  <rect class="blue" x="550" y="45" width="250" height="56" rx="8"/><text x="675" y="69" text-anchor="middle" class="strong">curl localhost:8080</text><text x="675" y="89" text-anchor="middle" class="small">host port to container port</text>
+  <text x="20" y="150" class="label">FOREGROUND: podman run --rm -it busybox sh</text>
+  <rect class="box" x="20" y="165" width="170" height="56" rx="8"/><text x="105" y="189" text-anchor="middle" class="strong">your terminal</text><text x="105" y="209" text-anchor="middle" class="small">attached to the shell</text>
+  <path class="line" d="M190 193 H260" marker-end="url(#arrow)"/><text x="225" y="183" text-anchor="middle" class="code small">-it</text>
+  <rect class="ask" x="265" y="165" width="210" height="56" rx="8"/><text x="370" y="189" text-anchor="middle" class="strong">shell in container</text><text x="370" y="209" text-anchor="middle" class="code small">/ #</text>
+  <path class="dashed" d="M475 193 H545" marker-end="url(#arrowbad)"/><text x="510" y="183" text-anchor="middle" class="code small">exit</text>
+  <rect class="drop" x="550" y="165" width="250" height="56" rx="8"/><text x="675" y="189" text-anchor="middle" class="strong">container ends</text><text x="675" y="209" text-anchor="middle" class="small">--rm removes it</text>
+</svg>

@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 220" width="820" height="220" role="img" aria-labelledby="title desc">
+  <title id="title">The Docker-compatible API socket</title>
+  <desc id="desc">A Docker tool reads DOCKER_HOST and connects to the socket file podman.sock in the runtime folder of the user. systemd holds the socket and starts podman system service when a tool connects. The service manages the containers in the rootless store of the user.</desc>
+  <style>
+    .box { fill: #f4f5f7; stroke: #5b6472; }
+    .ask { fill: #fff7e0; stroke: #b7791f; }
+    .ok { fill: #e3f5e8; stroke: #2f855a; }
+    .drop { fill: #fde8e8; stroke: #c53030; }
+    .blue { fill: #e6f0fb; stroke: #2b6cb0; }
+    .box, .ask, .ok, .drop, .blue { stroke-width: 1.5; }
+    .frame { fill: none; stroke: #9aa5b4; stroke-width: 1.5; stroke-dasharray: 5 4; }
+    text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 14px; fill: #1f2933; }
+    .code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; }
+    .label { font-size: 13px; font-weight: 600; fill: #7b8494; }
+    .small { font-size: 12px; fill: #52606d; }
+    .strong { font-weight: 600; }
+    .line { fill: none; stroke: #7b8494; stroke-width: 1.5; }
+    .okline { fill: none; stroke: #2f855a; stroke-width: 1.75; }
+    .dashed { fill: none; stroke: #c53030; stroke-width: 1.5; stroke-dasharray: 6 5; }
+  </style>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path fill="#7b8494" d="M0 0 L10 5 L0 10 z"/></marker>
+    <marker id="arrowok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path fill="#2f855a" d="M0 0 L10 5 L0 10 z"/></marker>
+    <marker id="arrowbad" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path fill="#c53030" d="M0 0 L10 5 L0 10 z"/></marker>
+  </defs>
+  <rect class="box" x="20" y="70" width="160" height="70" rx="8"/><text x="100" y="98" text-anchor="middle" class="strong">Docker tool</text><text x="100" y="120" text-anchor="middle" class="code small">DOCKER_HOST</text>
+  <path class="line" d="M180 105 H235" marker-end="url(#arrow)"/>
+  <rect class="ask" x="240" y="70" width="190" height="70" rx="8"/><text x="335" y="98" text-anchor="middle" class="code strong">podman.sock</text><text x="335" y="120" text-anchor="middle" class="code small">$XDG_RUNTIME_DIR/podman</text>
+  <path class="line" d="M430 105 H485" marker-end="url(#arrow)"/><text x="457" y="95" text-anchor="middle" class="small">on demand</text>
+  <rect class="blue" x="490" y="70" width="170" height="70" rx="8"/><text x="575" y="98" text-anchor="middle" class="code strong">podman system</text><text x="575" y="120" text-anchor="middle" class="code strong">service</text>
+  <path class="line" d="M660 105 H695" marker-end="url(#arrow)"/>
+  <rect class="ok" x="700" y="70" width="105" height="70" rx="8"/><text x="752" y="98" text-anchor="middle" class="strong">your</text><text x="752" y="120" text-anchor="middle" class="strong">store</text>
+  <rect class="frame" x="230" y="25" width="440" height="165" rx="10"/><text x="450" y="178" text-anchor="middle" class="label">podman.socket (systemd user unit)</text>
+</svg>

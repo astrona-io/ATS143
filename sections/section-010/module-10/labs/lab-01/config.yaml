@@ -1,0 +1,65 @@
+apiVersion: astrona.io/v1
+metadata:
+  name: ats-143-lab-010-01-01
+  docs:
+    prerequisites: docs/prerequisites.md
+    examQuestion: question.md
+    caseStudy: docs/case-study.md
+    guide: solution.md
+runtime:
+  # Fedora Cloud 45 (SELinux enforcing). The bootstrap installs the pinned
+  # Podman packages from the frozen release repository. This image block is
+  # the same in every lab and playground of the course.
+  type: qemu
+  qemu:
+  - image:
+      type: url
+      source: https://dl.fedoraproject.org/pub/fedora/linux/releases/45/Cloud/x86_64/images/Fedora-Cloud-Base-Generic-45-1.4.x86_64.qcow2
+      checksum: sha256:50bdc5e70f6a24f540932d15411c1c6ae9fcfa40fb990d876d83c5cc823b2ad0
+    arch: x86_64
+    cpus: 2
+    memoryMB: 4096
+    diskSizeGB: 20
+    display: false
+bootstrap:
+  init:
+  - name: seed-private-environment
+    type: file
+    source: vm/install.sh
+teardown:
+  keepCluster: false
+testing:
+  init:
+  - name: verify-start
+    description: Verify the starting state and reject the unfinished lab
+    type: file
+    source: vm/verify-start.sh
+  - name: reference-result
+    type: file
+    source: vm/apply-solution.sh
+  - name: wait-solved
+    description: Wait until the reference solution settles and every outcome passes
+    type: file
+    source: vm/wait-solved.sh
+validation:
+  scripts:
+  - name: web-running
+    description: Container web-143 runs nginx:1.30.8-alpine with host port 8143 published to container port 80
+    type: file
+    source: vm/validate-web-running.sh
+    points: 3
+  - name: health-page
+    description: http://localhost:8143/health.txt answers ready, written inside web-143
+    type: file
+    source: vm/validate-health-page.sh
+    points: 3
+  - name: image-id
+    description: ~/web-143/image-id.txt holds the full ID of the image web-143 runs from
+    type: file
+    source: vm/validate-image-id.sh
+    points: 2
+  - name: old-removed
+    description: The stopped container old-143 is removed
+    type: file
+    source: vm/validate-old-removed.sh
+    points: 2

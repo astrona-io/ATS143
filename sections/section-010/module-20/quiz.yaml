@@ -1,0 +1,149 @@
+# Knowledge check for module 20. Contract: scripts/ci/question-bank.schema.json.
+# Keep question ids stable once published.
+schema_version: 1
+kind: question_bank
+id: ats143-010-02
+course_id: ATS143
+status: alpha
+provenance: Original practice material written for this course; not official exam questions.
+scope:
+  type: module
+  id: section-010/module-20
+  title: Images And Registries
+placement:
+  position: after
+  reading: sections/section-010/module-20/course-100-summary.md
+questions:
+- id: ats143-010-02-q01
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Read the parts of a fully qualified image name.
+  source_readings:
+  - sections/section-010/module-20/course-010-image-names.md
+  prompt: In `docker.io/library/nginx:1.30.8-alpine`, which part is the registry?
+  options:
+  - id: a
+    text: docker.io
+    explanation: Correct.
+  - id: b
+    text: library/nginx
+    explanation: This is the repository on the registry.
+  - id: c
+    text: 1.30.8-alpine
+    explanation: This is the tag.
+  correct_option: a
+  explanation: A fully qualified name is registry/repository:tag.
+- id: ats143-010-02-q02
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Read the parts of a fully qualified image name.
+  source_readings:
+  - sections/section-010/module-20/course-010-image-names.md
+  prompt: Which part of an image reference always names one exact image and never moves?
+  options:
+  - id: a
+    text: The repository
+    explanation: A repository holds many images.
+  - id: b
+    text: The digest after @
+    explanation: Correct.
+  - id: c
+    text: The tag
+    explanation: The owner can push a new image under the same tag.
+  correct_option: b
+  explanation: A digest such as @sha256:... is computed from the image itself.
+- id: ats143-010-02-q03
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Explain how Podman resolves a short name.
+  source_readings:
+  - sections/section-010/module-20/course-010-image-names.md
+  prompt: A script runs `podman pull myapp` on Fedora and fails with `short-name resolution enforced but cannot prompt without a TTY`. What is the best fix?
+  options:
+  - id: a
+    text: Run the script with sudo.
+    explanation: Root reads the same settings and fails the same way.
+  - id: b
+    text: Add -it to podman pull.
+    explanation: podman pull has no -it option.
+  - id: c
+    text: Use the fully qualified name of the image in the script.
+    explanation: Correct.
+  correct_option: c
+  explanation: With enforcing mode and several search registries, Podman needs a terminal to ask; a full name needs no question.
+- id: ats143-010-02-q04
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Find the registry configuration files.
+  source_readings:
+  - sections/section-010/module-20/course-010-image-names.md
+  prompt: Where does Fedora keep the table of short-name aliases such as busybox?
+  options:
+  - id: a
+    text: /etc/containers/registries.conf.d/000-shortnames.conf
+    explanation: Correct.
+  - id: b
+    text: /etc/containers/storage.conf
+    explanation: This file configures storage.
+  - id: c
+    text: ~/.local/share/containers/storage
+    explanation: This is the rootless store.
+  correct_option: a
+  explanation: Drop-in files in registries.conf.d add settings, including aliases.
+- id: ats143-010-02-q05
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Give an image another name with podman tag.
+  source_readings:
+  - sections/section-010/module-20/course-020-tag-push-remove.md
+  prompt: What does `podman tag docker.io/library/busybox:1.37.0 localhost:5000/tools/busybox:1.37.0` do?
+  options:
+  - id: a
+    text: It copies the image to a new image ID.
+    explanation: Both names share one image ID.
+  - id: b
+    text: It adds a second name to the same image in your store.
+    explanation: Correct.
+  - id: c
+    text: It uploads the image to localhost:5000.
+    explanation: podman push uploads; tag only adds a name.
+  correct_option: b
+  explanation: podman tag copies nothing; it adds a name.
+- id: ats143-010-02-q06
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Push an image to a registry.
+  source_readings:
+  - sections/section-010/module-20/course-020-tag-push-remove.md
+  prompt: How does `podman push` know which registry to upload an image to?
+  options:
+  - id: a
+    text: From the first search registry.
+    explanation: The search list is only for short names when pulling.
+  - id: b
+    text: From the last podman login.
+    explanation: Login stores credentials; it does not pick the target.
+  - id: c
+    text: From the registry part of the image name.
+    explanation: Correct.
+  correct_option: c
+  explanation: Tag the image with the target registry first, then push that name.
+- id: ats143-010-02-q07
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Remove image names and images.
+  source_readings:
+  - sections/section-010/module-20/course-020-tag-push-remove.md
+  prompt: An image has two names. You run `podman rmi` with one of the names. What happens?
+  options:
+  - id: a
+    text: Podman prints Untagged and keeps the image under its other name.
+    explanation: Correct.
+  - id: b
+    text: Podman deletes the image and both names.
+    explanation: That happens with the image ID, or when the last name goes.
+  - id: c
+    text: Podman refuses because the image has two names.
+    explanation: podman rmi removes one name without complaint.
+  correct_option: a
+  explanation: Only removing the last name deletes the image itself.
