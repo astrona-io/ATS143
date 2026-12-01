@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 240" width="820" height="240" role="img" aria-labelledby="title desc">
+  <title id="title">The states of a container</title>
+  <desc id="desc">podman run creates a container and starts it, so it is running. podman stop moves it to exited, and podman start moves it back to running. podman rm removes an exited container. podman rm -f removes a running container in one step. The image stays in the store in every case.</desc>
+  <style>
+    .box { fill: #f4f5f7; stroke: #5b6472; }
+    .ask { fill: #fff7e0; stroke: #b7791f; }
+    .ok { fill: #e3f5e8; stroke: #2f855a; }
+    .drop { fill: #fde8e8; stroke: #c53030; }
+    .blue { fill: #e6f0fb; stroke: #2b6cb0; }
+    .box, .ask, .ok, .drop, .blue { stroke-width: 1.5; }
+    .frame { fill: none; stroke: #9aa5b4; stroke-width: 1.5; stroke-dasharray: 5 4; }
+    text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 14px; fill: #1f2933; }
+    .code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; }
+    .label { font-size: 13px; font-weight: 600; fill: #7b8494; }
+    .small { font-size: 12px; fill: #52606d; }
+    .strong { font-weight: 600; }
+    .line { fill: none; stroke: #7b8494; stroke-width: 1.5; }
+    .okline { fill: none; stroke: #2f855a; stroke-width: 1.75; }
+    .dashed { fill: none; stroke: #c53030; stroke-width: 1.5; stroke-dasharray: 6 5; }
+  </style>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path fill="#7b8494" d="M0 0 L10 5 L0 10 z"/></marker>
+    <marker id="arrowok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path fill="#2f855a" d="M0 0 L10 5 L0 10 z"/></marker>
+    <marker id="arrowbad" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path fill="#c53030" d="M0 0 L10 5 L0 10 z"/></marker>
+  </defs>
+  <path class="line" d="M20 90 H95" marker-end="url(#arrow)"/><text x="57" y="80" text-anchor="middle" class="code small">run</text>
+  <rect class="ok" x="100" y="60" width="180" height="60" rx="8"/><text x="190" y="86" text-anchor="middle" class="strong">running</text><text x="190" y="106" text-anchor="middle" class="code small">podman ps</text>
+  <path class="line" d="M280 78 H415" marker-end="url(#arrow)"/><text x="347" y="70" text-anchor="middle" class="code small">stop</text>
+  <path class="line" d="M415 104 H280" marker-end="url(#arrow)"/><text x="347" y="122" text-anchor="middle" class="code small">start</text>
+  <rect class="box" x="420" y="60" width="180" height="60" rx="8"/><text x="510" y="86" text-anchor="middle" class="strong">exited</text><text x="510" y="106" text-anchor="middle" class="code small">podman ps -a</text>
+  <path class="dashed" d="M600 90 H675" marker-end="url(#arrowbad)"/><text x="637" y="80" text-anchor="middle" class="code small">rm</text>
+  <rect class="drop" x="680" y="60" width="120" height="60" rx="8"/><text x="740" y="94" text-anchor="middle" class="strong">removed</text>
+  <path class="dashed" d="M190 120 V170 H740 V125" marker-end="url(#arrowbad)"/><text x="465" y="162" text-anchor="middle" class="code small">rm -f</text>
+  <text x="410" y="215" text-anchor="middle" class="small">The image stays in your store in every state.</text>
+</svg>

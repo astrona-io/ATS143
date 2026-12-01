@@ -1,0 +1,60 @@
+apiVersion: astrona.io/v1
+metadata:
+  name: ats-143-lab-010-04-01
+  docs:
+    prerequisites: docs/prerequisites.md
+    examQuestion: question.md
+    caseStudy: docs/case-study.md
+    guide: solution.md
+runtime:
+  # Fedora Cloud 45 (SELinux enforcing). The bootstrap installs the pinned
+  # Podman packages from the frozen release repository. This image block is
+  # the same in every lab and playground of the course.
+  type: qemu
+  qemu:
+  - image:
+      type: url
+      source: https://dl.fedoraproject.org/pub/fedora/linux/releases/45/Cloud/x86_64/images/Fedora-Cloud-Base-Generic-45-1.4.x86_64.qcow2
+      checksum: sha256:50bdc5e70f6a24f540932d15411c1c6ae9fcfa40fb990d876d83c5cc823b2ad0
+    arch: x86_64
+    cpus: 2
+    memoryMB: 4096
+    diskSizeGB: 20
+    display: false
+bootstrap:
+  init:
+  - name: seed-private-environment
+    type: file
+    source: vm/install.sh
+teardown:
+  keepCluster: false
+testing:
+  init:
+  - name: verify-start
+    description: Verify the starting state and reject the unfinished lab
+    type: file
+    source: vm/verify-start.sh
+  - name: reference-result
+    type: file
+    source: vm/apply-solution.sh
+  - name: wait-solved
+    description: Wait until the reference solution settles and every outcome passes
+    type: file
+    source: vm/wait-solved.sh
+validation:
+  scripts:
+  - name: stopped-removed
+    description: No stopped containers are left and svc-143 still runs
+    type: file
+    source: vm/validate-stopped-removed.sh
+    points: 3
+  - name: dangling-removed
+    description: No dangling images are left and localhost/keep-143:1.0 is kept
+    type: file
+    source: vm/validate-dangling-removed.sh
+    points: 4
+  - name: unused-removed
+    description: docker.io/valkey/valkey:9.2.1-alpine is removed and localhost/keep-143:1.0 is kept
+    type: file
+    source: vm/validate-unused-removed.sh
+    points: 3

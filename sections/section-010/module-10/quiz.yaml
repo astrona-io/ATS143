@@ -1,0 +1,168 @@
+# Knowledge check for module 10. Contract: scripts/ci/question-bank.schema.json.
+# Keep question ids stable once published.
+schema_version: 1
+kind: question_bank
+id: ats143-010-01
+course_id: ATS143
+status: alpha
+provenance: Original practice material written for this course; not official exam questions.
+scope:
+  type: module
+  id: section-010/module-10
+  title: Running Containers
+placement:
+  position: after
+  reading: sections/section-010/module-10/course-100-summary.md
+questions:
+- id: ats143-010-01-q01
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Run a container in the background with a name and a published port.
+  source_readings:
+  - sections/section-010/module-10/course-010-run-and-list.md
+  prompt: You want nginx to keep running in the background as `web`, reachable on host port 8080. Which command do you run?
+  options:
+  - id: a
+    text: podman run -d --name web -p 8080:80 docker.io/library/nginx:1.30.8-alpine
+    explanation: Correct. -d detaches, and the host port comes first in -p.
+  - id: b
+    text: podman run --name web -p 80:8080 docker.io/library/nginx:1.30.8-alpine
+    explanation: The ports are swapped, and without -d the container stays attached to your terminal.
+  - id: c
+    text: podman run docker.io/library/nginx:1.30.8-alpine -d --name web -p 8080:80
+    explanation: Options after the image name go to the program in the container, not to Podman.
+  correct_option: a
+  explanation: The order is podman run [options] image [command]; -p takes host port:container port.
+- id: ats143-010-01-q02
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Run a short command in the foreground.
+  source_readings:
+  - sections/section-010/module-10/course-010-run-and-list.md
+  prompt: Which option removes a container as soon as its program ends?
+  options:
+  - id: a
+    text: -it
+    explanation: -it gives the container an interactive terminal.
+  - id: b
+    text: --rm
+    explanation: Correct.
+  - id: c
+    text: -d
+    explanation: -d runs the container in the background.
+  correct_option: b
+  explanation: --rm removes the container when it ends, so it does not stay in podman ps -a.
+- id: ats143-010-01-q03
+  type: single_choice
+  difficulty: beginner
+  learning_objective: List containers.
+  source_readings:
+  - sections/section-010/module-10/course-010-run-and-list.md
+  prompt: A container ended a minute ago. Which command still lists it?
+  options:
+  - id: a
+    text: podman ps
+    explanation: podman ps lists running containers only.
+  - id: b
+    text: podman images
+    explanation: podman images lists images, not containers.
+  - id: c
+    text: podman ps -a
+    explanation: Correct. -a includes stopped containers.
+  correct_option: c
+  explanation: Stopped containers stay in the store until you remove them; podman ps -a lists them.
+- id: ats143-010-01-q04
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Read the output of a container.
+  source_readings:
+  - sections/section-010/module-10/course-020-look-inside.md
+  prompt: How do you print only the last five lines of the output of the container `web`?
+  options:
+  - id: a
+    text: podman logs --tail 5 web
+    explanation: Correct.
+  - id: b
+    text: podman top web
+    explanation: podman top lists processes, not output.
+  - id: c
+    text: podman exec web tail -5
+    explanation: This runs tail inside the container without a file to read.
+  correct_option: a
+  explanation: podman logs prints the saved output; --tail limits it to the last lines.
+- id: ats143-010-01-q05
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Run a command inside a running container.
+  source_readings:
+  - sections/section-010/module-10/course-020-look-inside.md
+  prompt: You run `podman exec web echo ready > /usr/share/nginx/html/health.txt` and get `Permission denied`. Why?
+  options:
+  - id: a
+    text: The container is not running.
+    explanation: A stopped container gives a different error.
+  - id: b
+    text: Your own shell handles the redirect and tries to write the file on the host.
+    explanation: Correct. Wrap the command in sh -c so the redirect runs inside the container.
+  - id: c
+    text: podman exec cannot write files.
+    explanation: podman exec can run any program in the container, including a shell that writes files.
+  correct_option: b
+  explanation: Use podman exec web sh -c 'echo ready > /usr/share/nginx/html/health.txt'.
+- id: ats143-010-01-q06
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Inspect the settings of a container.
+  source_readings:
+  - sections/section-010/module-10/course-020-look-inside.md
+  prompt: Which command prints only the state of the container `web`, for example `running`?
+  options:
+  - id: a
+    text: podman stats web
+    explanation: podman stats shows resource use.
+  - id: b
+    text: podman inspect --format '{{.Status}}' web
+    explanation: The state is in the field .State.Status.
+  - id: c
+    text: podman inspect --format '{{.State.Status}}' web
+    explanation: Correct.
+  correct_option: c
+  explanation: podman inspect prints the full report; --format picks one field.
+- id: ats143-010-01-q07
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Stop, start and remove containers.
+  source_readings:
+  - sections/section-010/module-10/course-030-stop-start-remove.md
+  prompt: '`podman rm web` fails because the container is running. What removes it in one step?'
+  options:
+  - id: a
+    text: podman rm -f web
+    explanation: Correct. -f stops and removes it.
+  - id: b
+    text: podman rmi web
+    explanation: podman rmi removes images, not containers.
+  - id: c
+    text: podman start web
+    explanation: start would start it, not remove it.
+  correct_option: a
+  explanation: podman rm removes stopped containers; -f also removes running ones.
+- id: ats143-010-01-q08
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Stop, start and remove containers.
+  source_readings:
+  - sections/section-010/module-10/course-030-stop-start-remove.md
+  prompt: You stop the container `web` and start it again. What happens to a file you created inside it with `podman exec`?
+  options:
+  - id: a
+    text: It moves to the image.
+    explanation: Containers never change their image.
+  - id: b
+    text: It is still there, because stop and start keep the container and its files.
+    explanation: Correct.
+  - id: c
+    text: It is gone, because start creates a new container from the image.
+    explanation: start reuses the same container.
+  correct_option: b
+  explanation: Only podman rm throws the files of a container away.

@@ -1,0 +1,168 @@
+# Knowledge check for module 40. Contract: scripts/ci/question-bank.schema.json.
+# Keep question ids stable once published.
+schema_version: 1
+kind: question_bank
+id: ats143-010-04
+course_id: ATS143
+status: alpha
+provenance: Original practice material written for this course; not official exam questions.
+scope:
+  type: module
+  id: section-010/module-40
+  title: Cleaning Up
+placement:
+  position: after
+  reading: sections/section-010/module-40/course-100-summary.md
+questions:
+- id: ats143-010-04-q01
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Read disk use with podman system df.
+  source_readings:
+  - sections/section-010/module-40/course-010-disk-usage.md
+  prompt: Which command shows how much space images, containers and volumes use, and how much you can reclaim?
+  options:
+  - id: a
+    text: podman system df
+    explanation: Correct.
+  - id: b
+    text: podman info
+    explanation: podman info reports the host and store settings, not usage per type.
+  - id: c
+    text: podman images --size
+    explanation: No such summary exists; podman system df gives it.
+  correct_option: a
+  explanation: podman system df lists TOTAL, ACTIVE, SIZE and RECLAIMABLE per object type.
+- id: ats143-010-04-q02
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Tell dangling and unused images apart.
+  source_readings:
+  - sections/section-010/module-40/course-010-disk-usage.md
+  prompt: '`podman images` lists an image with `<none>` as name and tag. What is it?'
+  options:
+  - id: a
+    text: An image that failed to download.
+    explanation: A failed pull leaves no image.
+  - id: b
+    text: A dangling image, left without a name when the name moved to a newer image.
+    explanation: Correct.
+  - id: c
+    text: An image that a running container uses.
+    explanation: An image in use can still have a name.
+  correct_option: b
+  explanation: Rebuilding or pulling under an existing name moves the name to the new image.
+- id: ats143-010-04-q03
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Free space with the prune commands.
+  source_readings:
+  - sections/section-010/module-40/course-020-prune.md
+  prompt: What does `podman image prune` without options remove?
+  options:
+  - id: a
+    text: Every image no container uses.
+    explanation: That is podman image prune -a.
+  - id: b
+    text: Every image, also those in use.
+    explanation: Images in use are never pruned.
+  - id: c
+    text: Only dangling images.
+    explanation: Correct.
+  correct_option: c
+  explanation: 'The prompt says: This command removes all dangling images.'
+- id: ats143-010-04-q04
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Explain the effect of -a on a prune.
+  source_readings:
+  - sections/section-010/module-40/course-020-prune.md
+  prompt: You keep the base image `localhost/base:1.0` for later builds; no container uses it. Which command removes it?
+  options:
+  - id: a
+    text: podman image prune -a
+    explanation: Correct. -a removes every image without a container, named or not.
+  - id: b
+    text: podman image prune
+    explanation: Without -a, named images stay.
+  - id: c
+    text: podman container prune
+    explanation: This removes stopped containers only.
+  correct_option: a
+  explanation: -a widens the rule from dangling images to every unused image.
+- id: ats143-010-04-q05
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Free space with the prune commands.
+  source_readings:
+  - sections/section-010/module-40/course-020-prune.md
+  prompt: Which objects does `podman system prune` without options leave alone?
+  options:
+  - id: a
+    text: Dangling images.
+    explanation: system prune removes dangling images.
+  - id: b
+    text: Volumes and named images.
+    explanation: Correct. --volumes and -a add them.
+  - id: c
+    text: Stopped containers.
+    explanation: system prune removes stopped containers.
+  correct_option: b
+  explanation: system prune removes stopped containers, unused networks, dangling images and dangling build cache.
+- id: ats143-010-04-q06
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Free space with the prune commands.
+  source_readings:
+  - sections/section-010/module-40/course-020-prune.md
+  prompt: You want to remove one unused image, `docker.io/valkey/valkey:9.2.1-alpine`, and keep all other images. What do you run?
+  options:
+  - id: a
+    text: podman image prune -a
+    explanation: This removes every unused image.
+  - id: b
+    text: podman system prune
+    explanation: Without -a, a named image stays.
+  - id: c
+    text: podman rmi docker.io/valkey/valkey:9.2.1-alpine
+    explanation: Correct.
+  correct_option: c
+  explanation: podman rmi with the name removes only that image.
+- id: ats143-010-04-q07
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Explain what podman system reset deletes.
+  source_readings:
+  - sections/section-010/module-40/course-030-reset.md
+  prompt: What does `podman system reset` remove for your user?
+  options:
+  - id: a
+    text: Every container, pod, image, network, volume and the build cache, running or not.
+    explanation: Correct.
+  - id: b
+    text: Only stopped containers and dangling images.
+    explanation: That is roughly podman system prune.
+  - id: c
+    text: Only the configuration files.
+    explanation: Configuration files such as registries.conf stay.
+  correct_option: a
+  explanation: A reset puts Podman back to the state of a fresh install.
+- id: ats143-010-04-q08
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Explain what podman system reset deletes.
+  source_readings:
+  - sections/section-010/module-40/course-030-reset.md
+  prompt: Podman uses most of the disk, and a database runs in a container with a volume. What do you do first?
+  options:
+  - id: a
+    text: Run podman system prune --volumes -a -f.
+    explanation: That can remove volumes and images you still need, without asking.
+  - id: b
+    text: Check podman system df and prune stopped containers and dangling images.
+    explanation: Correct.
+  - id: c
+    text: Run podman system reset -f.
+    explanation: That deletes the running database and its volume.
+  correct_option: b
+  explanation: Prune without -a and --volumes keeps running work, named images and data.
