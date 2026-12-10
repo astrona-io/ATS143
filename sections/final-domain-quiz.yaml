@@ -30,6 +30,25 @@ questions:
     explanation: The ports are swapped and the container runs in the foreground.
   correct_option: b
   explanation: -d detaches, --name names the container, -p takes host:container.
+- id: ats143-final-q02
+  type: single_choice
+  difficulty: beginner
+  learning_objective: List containers.
+  source_readings:
+  - sections/section-010/module-10/course-010-run-and-list.md
+  prompt: Which command lists stopped containers as well as running ones?
+  options:
+  - id: a
+    text: podman ps
+    explanation: Without -a, only running containers are listed.
+  - id: b
+    text: podman images -a
+    explanation: This lists images, not containers.
+  - id: c
+    text: podman ps -a
+    explanation: Correct.
+  correct_option: c
+  explanation: -a shows all containers.
 - id: ats143-final-q03
   type: single_choice
   difficulty: beginner
@@ -49,6 +68,25 @@ questions:
     explanation: attach connects to the main process and takes no command.
   correct_option: a
   explanation: exec runs an extra process in a running container; -it gives it a terminal.
+- id: ats143-final-q04
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Read container settings.
+  source_readings:
+  - sections/section-010/module-10/course-020-look-inside.md
+  prompt: Which command prints only the full ID of the image that the container `web` runs from?
+  options:
+  - id: a
+    text: podman logs web
+    explanation: logs prints the output of the container.
+  - id: b
+    text: podman inspect --format '{{.Image}}' web
+    explanation: Correct.
+  - id: c
+    text: podman top web
+    explanation: top lists the processes inside the container.
+  correct_option: b
+  explanation: inspect prints the settings as JSON; --format picks one field.
 - id: ats143-final-q05
   type: single_choice
   difficulty: beginner
@@ -87,6 +125,25 @@ questions:
     explanation: That is the tag.
   correct_option: a
   explanation: A fully qualified name is registry/repository:tag.
+- id: ats143-final-q07
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Explain short-name resolution.
+  source_readings:
+  - sections/section-020/module-10/course-010-image-names.md
+  prompt: Why do scripts and Containerfiles use fully qualified image names?
+  options:
+  - id: a
+    text: Podman does not accept short names.
+    explanation: Podman accepts short names, resolved by registries.conf.
+  - id: b
+    text: A short name depends on registries.conf and can resolve to another registry or fail without a terminal.
+    explanation: Correct.
+  - id: c
+    text: Short names are slower to pull.
+    explanation: Speed is not the reason.
+  correct_option: b
+  explanation: Fully qualified names always point at the same registry.
 - id: ats143-final-q08
   type: single_choice
   difficulty: beginner
@@ -106,6 +163,25 @@ questions:
     explanation: Correct. Then push the new name.
   correct_option: c
   explanation: The name decides where podman push sends the image.
+- id: ats143-final-q09
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Remove an image name.
+  source_readings:
+  - sections/section-020/module-10/course-020-tag-push-remove.md
+  prompt: An image has two names. What does `podman rmi` with one of them do?
+  options:
+  - id: a
+    text: It removes that name; the image stays under the other name.
+    explanation: Correct.
+  - id: b
+    text: It removes the image and both names.
+    explanation: Only the last name removes the image itself.
+  - id: c
+    text: It fails because the image has two names.
+    explanation: rmi untags the name.
+  correct_option: a
+  explanation: The image data goes only when its last name goes and no container uses it.
 - id: ats143-final-q10
   type: single_choice
   difficulty: beginner
@@ -182,6 +258,25 @@ questions:
     explanation: system df reports the store, not free disk space.
   correct_option: b
   explanation: RECLAIMABLE counts objects that are not ACTIVE.
+- id: ats143-final-q14
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Free space with the prune commands.
+  source_readings:
+  - sections/section-030/module-20/course-020-prune.md
+  prompt: Which command removes all stopped containers and nothing else?
+  options:
+  - id: a
+    text: podman system prune
+    explanation: system prune also removes networks, dangling images and build cache.
+  - id: b
+    text: podman stop -a
+    explanation: This stops every running container and removes nothing.
+  - id: c
+    text: podman container prune
+    explanation: Correct.
+  correct_option: c
+  explanation: container prune removes every container that does not run.
 - id: ats143-final-q15
   type: single_choice
   difficulty: intermediate
@@ -201,6 +296,25 @@ questions:
     explanation: Volumes need --volumes.
   correct_option: a
   explanation: Without -a, only dangling images are pruned.
+- id: ats143-final-q16
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Explain what podman system reset deletes.
+  source_readings:
+  - sections/section-030/module-20/course-030-reset.md
+  prompt: When is `podman system reset` the right command?
+  options:
+  - id: a
+    text: Before every podman pull.
+    explanation: A pull needs no reset.
+  - id: b
+    text: When the store is broken or the storage driver changes, after saving what you need.
+    explanation: Correct.
+  - id: c
+    text: Whenever the disk is getting full.
+    explanation: Use the prune commands for disk space.
+  correct_option: b
+  explanation: A reset deletes all containers, images and volumes of your user.
 - id: ats143-final-q17
   type: single_choice
   difficulty: beginner
