@@ -1,9 +1,10 @@
-# Push Images From Two Registries To The Lab Registry
+# Copy Files, Filter Logs And Exec As Another User
 
-You work as `student` on a Fedora 45 machine with Podman installed. Your store holds `quay.io/podman/hello:latest` and `docker.io/library/busybox:1.37.0`. A registry runs on `localhost:5000`, and Podman already reaches it over plain HTTP.
+You work as `student` on a Fedora 45 machine with Podman installed. The nginx container `beacon-143` runs with host port `8243` published to container port `80`. The busybox container `probe-143` has written its status lines to its log and now waits. The page `~/beacon-143/status.html` is on the host.
 
-1. Push `quay.io/podman/hello:latest` to the lab registry as `localhost:5000/apps/hello-143:1.0`.
-2. Push `docker.io/library/busybox:1.37.0` to the lab registry as `localhost:5000/tools/busybox-143:1.37.0`.
-3. Afterwards, remove the two `localhost:5000` names from your store, but keep `quay.io/podman/hello:latest` and `docker.io/library/busybox:1.37.0`.
+1. Copy `~/beacon-143/status.html` into `beacon-143`, so that `http://localhost:8243/status.html` serves it.
+2. Copy `/etc/nginx/conf.d/default.conf` from `beacon-143` to `~/beacon-143/default.conf`.
+3. Save only the log lines of `probe-143` that contain `ERROR` to `~/probe-143/errors.log`.
+4. Inside `beacon-143`, create the file `/tmp/handover.txt`, owned by the user `nginx`.
 
-Done when the registry serves both images under the new names and your store lists only the two original names. Work as `student`, not as root.
+Done when nginx serves the page, the configuration copy matches the file in the container, the error file holds every `ERROR` line and nothing else, and `handover.txt` belongs to `nginx`. Work as `student`, not as root, and keep both containers running.

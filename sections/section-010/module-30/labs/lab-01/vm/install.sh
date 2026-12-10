@@ -241,11 +241,10 @@ wait_as_student() {
   return 1
 }
 ASTRONA_LAB_FILE
-write_file 0644 bootstrap/setup.sh <<'ASTRONA_LAB_FILE'
+write_file 0755 bootstrap/setup.sh <<'ASTRONA_LAB_FILE'
 #!/usr/bin/env bash
-# Lab: Fedora 45 with the pinned Podman and podman-compose, a systemd user
-# session for student, nginx and valkey in the rootless store, the Compose file
-# ~/shop-143/compose.yaml, and podman.socket turned off for student.
+# Lab: Fedora 45 with the pinned Podman, a systemd user session for student,
+# nginx and busybox in the rootless store, and the env file ~/cargo-143/app.env.
 set -euo pipefail
 lab="ats-143-lab-010-03-01"
 if [[ "$(cat /etc/astrona-lab 2>/dev/null)" != "$lab" ]]; then
@@ -255,22 +254,16 @@ fi
 source "$(dirname "$0")/helpers.sh"
 install_podman
 enable_linger
-preload_image "$IMAGE_NGINX" "$IMAGE_VALKEY"
-write_student_file shop-143/compose.yaml <<'YAML'
-services:
-  web:
-    image: docker.io/library/nginx:1.30.8-alpine
-    ports:
-      - "8143:80"
-  cache:
-    image: docker.io/valkey/valkey:9.2.1-alpine
-YAML
-as_student systemctl --user disable --now podman.socket >/dev/null 2>&1 || true
+preload_image "$IMAGE_NGINX" "$IMAGE_BUSYBOX"
+as_student podman rm -f --ignore cargo-143 beacon-143 probe-143 >/dev/null
+printf '%s\n' '# settings for the cargo-143 container' 'CARGO_MODE=bulk' 'CARGO_LIMIT=40' 'GREETING=hello world' \
+  | write_student_file cargo-143/app.env
 ASTRONA_LAB_FILE
-write_file 0644 solution/apply.sh <<'ASTRONA_LAB_FILE'
+write_file 0755 solution/apply.sh <<'ASTRONA_LAB_FILE'
 #!/usr/bin/env bash
-# Reference solution: start the Compose project, turn on the user API socket
-# and add the docker alias to ~/.bashrc.
+# Reference solution: run cargo-143 with the env file and one -e override,
+# run beacon-143 with quiet entrypoint logs, and run probe-143 with a new
+# entrypoint.
 set -euo pipefail
 lab="ats-143-lab-010-03-01"
 if [[ "$(cat /etc/astrona-lab 2>/dev/null)" != "$lab" ]]; then
@@ -278,11 +271,14 @@ if [[ "$(cat /etc/astrona-lab 2>/dev/null)" != "$lab" ]]; then
   exit 1
 fi
 source "$(dirname "$0")/../bootstrap/helpers.sh"
-as_student bash -c 'cd /home/student/shop-143 && podman compose up -d' >/dev/null 2>&1
-as_student systemctl --user enable --now podman.socket >/dev/null 2>&1
-echo 'alias docker=podman' | as_student tee -a /home/student/.bashrc >/dev/null
+as_student podman run -d --name cargo-143 --env-file /home/student/cargo-143/app.env -e CARGO_LIMIT=80 \
+  docker.io/library/busybox:1.37.0 sleep 3600 >/dev/null
+as_student podman run -d --name beacon-143 -p 8343:80 -e NGINX_ENTRYPOINT_QUIET_LOGS=1 \
+  docker.io/library/nginx:1.30.8-alpine >/dev/null
+as_student podman run -d --name probe-143 --entrypoint /bin/echo \
+  docker.io/library/busybox:1.37.0 probe ready >/dev/null
 ASTRONA_LAB_FILE
-write_file 0755 testing/check.py <<'ASTRONA_LAB_FILE'
+write_file 0644 testing/check.py <<'ASTRONA_LAB_FILE'
 #!/usr/bin/env python3
 """Grade a Podman lab: object contracts, bounded behavior checks and live.py.
 
@@ -443,42 +439,71 @@ if __name__ == '__main__':
 ASTRONA_LAB_FILE
 write_file 0644 testing/live.py <<'ASTRONA_LAB_FILE'
 # Live checks for ats-143-lab-010-03-01. Runs inside testing/check.py.
-import re
+# Every outcome first needs its own container, so the untouched lab fails.
 
-PROJECT = 'shop-143'
-
-
-def services():
-    listing = podman('ps', '-a', '--filter', 'label=com.docker.compose.project=' + PROJECT, '--format', 'json')
-    found = {}
-    for container in json.loads(listing.stdout or '[]'):
-        name = (container.get('Labels') or {}).get('com.docker.compose.service')
-        if name:
-            found[name] = container.get('State')
-    return found
+BUSYBOX = 'docker.io/library/busybox:1.37.0'
+NGINX = 'docker.io/library/nginx:1.30.8-alpine'
 
 
-if wants('compose-up'):
-    found = services()
-    assert found, 'No containers of the Compose project shop-143 exist'
-    for name in ('web', 'cache'):
-        assert found.get(name) == 'running', f'The service {name} of shop-143 must be running'
-    page = command(['curl', '-fsS', '--max-time', '5', 'http://127.0.0.1:8143/'], success=False)
-    assert page.returncode == 0, 'The web service does not answer on port 8143'
+def container(name):
+    assert exists('container', name), 'Missing container ' + name
+    return inspect('container', name)
 
-if wants('api-socket'):
-    enabled = as_user(['systemctl', '--user', 'is-enabled', 'podman.socket'], success=False).stdout.strip()
-    assert enabled == 'enabled', 'podman.socket must be enabled for student'
-    active = as_user(['systemctl', '--user', 'is-active', 'podman.socket'], success=False).stdout.strip()
-    assert active == 'active', 'podman.socket must be active for student'
-    uid = pwd.getpwnam(USER).pw_uid
-    ping = as_user(['curl', '-fsS', '--max-time', '10', '--unix-socket', f'/run/user/{uid}/podman/podman.sock', 'http://d/_ping'], success=False)
-    assert ping.returncode == 0 and ping.stdout.strip() == 'OK', 'The socket does not answer OK on /_ping'
 
-if wants('docker-alias'):
-    text = user_file('.bashrc')
-    pattern = re.compile(r'''^\s*alias\s+docker=(['"]?)podman\1\s*(#.*)?$''')
-    assert any(pattern.match(line) for line in text.splitlines()), '~/.bashrc does not define alias docker=podman'
+def as_list(value):
+    if value is None:
+        return []
+    if isinstance(value, str):
+        return [value] if value else []
+    return list(value)
+
+
+def environment(data):
+    return as_list(data.get('Config', {}).get('Env'))
+
+
+def log_text(name):
+    result = podman('logs', name, success=False)
+    return result.stdout + result.stderr
+
+
+if wants('cargo-env'):
+    data = container('cargo-143')
+    assert data.get('State', {}).get('Running') is True, 'Container cargo-143 must be running'
+    assert data.get('ImageName') == BUSYBOX, 'cargo-143 must run ' + BUSYBOX
+    assert as_list(data.get('Config', {}).get('Cmd')) == ['sleep', '3600'], 'cargo-143 must run the command sleep 3600'
+    variables = environment(data)
+    for expected in ('CARGO_MODE=bulk', 'GREETING=hello world'):
+        assert expected in variables, 'cargo-143 is missing ' + expected + ' from ~/cargo-143/app.env'
+    assert 'CARGO_LIMIT=80' in variables, 'CARGO_LIMIT must be 80 in cargo-143'
+    inside = podman('exec', 'cargo-143', 'printenv', 'CARGO_LIMIT', success=False)
+    assert inside.returncode == 0 and inside.stdout.strip() == '80', 'printenv CARGO_LIMIT inside cargo-143 must print 80'
+
+if wants('beacon-quiet'):
+    data = container('beacon-143')
+    assert data.get('State', {}).get('Running') is True, 'Container beacon-143 must be running'
+    assert data.get('ImageName') == NGINX, 'beacon-143 must run ' + NGINX
+    bindings = (data.get('HostConfig', {}).get('PortBindings') or {}).get('80/tcp') or []
+    assert any(str(b.get('HostPort')) == '8343' for b in bindings), 'beacon-143 must publish host port 8343 to container port 80'
+    config = data.get('Config', {})
+    assert as_list(config.get('Entrypoint')) == ['/docker-entrypoint.sh'], 'beacon-143 must keep the entrypoint /docker-entrypoint.sh'
+    assert as_list(config.get('Cmd')) == ['nginx', '-g', 'daemon off;'], 'beacon-143 must keep the command of the image'
+    quiet = [v for v in environment(data) if v.startswith('NGINX_ENTRYPOINT_QUIET_LOGS=')]
+    assert quiet and quiet[0] != 'NGINX_ENTRYPOINT_QUIET_LOGS=', 'beacon-143 must set NGINX_ENTRYPOINT_QUIET_LOGS to a value'
+    assert '/docker-entrypoint.sh:' not in log_text('beacon-143'), 'The log of beacon-143 still has lines from /docker-entrypoint.sh'
+    page = command(['curl', '-fsS', '--max-time', '5', 'http://127.0.0.1:8343/'], success=False)
+    assert page.returncode == 0, 'http://localhost:8343/ does not answer'
+
+if wants('probe-entrypoint'):
+    data = container('probe-143')
+    assert data.get('ImageName') == BUSYBOX, 'probe-143 must run ' + BUSYBOX
+    config = data.get('Config', {})
+    assert as_list(config.get('Entrypoint')) == ['/bin/echo'], 'probe-143 must use the entrypoint /bin/echo'
+    assert as_list(config.get('Cmd')) == ['probe', 'ready'], 'probe-143 must pass the two arguments probe ready'
+    state = data.get('State', {})
+    assert state.get('Running') is not True and state.get('Status') == 'exited', 'probe-143 must have run and exited'
+    assert state.get('ExitCode') == 0, 'probe-143 must exit with code 0'
+    assert 'probe ready' in log_text('probe-143'), 'The log of probe-143 must hold the line probe ready'
 ASTRONA_LAB_FILE
 write_file 0644 testing/requirements.json <<'ASTRONA_LAB_FILE'
 {
@@ -545,21 +570,21 @@ fi
 lab_directory="$(cd "$(dirname "$0")" && pwd)"
 python3 "$lab_directory/testing/check.py" "$@"
 ASTRONA_LAB_FILE
-write_file 0755 validation/validate-api-socket.sh <<'ASTRONA_LAB_FILE'
+write_file 0755 validation/validate-beacon-quiet.sh <<'ASTRONA_LAB_FILE'
 #!/usr/bin/env bash
 # Grades the outcome this file is named after (validate-<outcome>.sh).
 set -euo pipefail
 outcome="$(basename "$0" .sh)"
 exec bash "$(cd "$(dirname "$0")/.." && pwd)/validate.sh" "${outcome#validate-}"
 ASTRONA_LAB_FILE
-write_file 0755 validation/validate-compose-up.sh <<'ASTRONA_LAB_FILE'
+write_file 0755 validation/validate-cargo-env.sh <<'ASTRONA_LAB_FILE'
 #!/usr/bin/env bash
 # Grades the outcome this file is named after (validate-<outcome>.sh).
 set -euo pipefail
 outcome="$(basename "$0" .sh)"
 exec bash "$(cd "$(dirname "$0")/.." && pwd)/validate.sh" "${outcome#validate-}"
 ASTRONA_LAB_FILE
-write_file 0755 validation/validate-docker-alias.sh <<'ASTRONA_LAB_FILE'
+write_file 0755 validation/validate-probe-entrypoint.sh <<'ASTRONA_LAB_FILE'
 #!/usr/bin/env bash
 # Grades the outcome this file is named after (validate-<outcome>.sh).
 set -euo pipefail

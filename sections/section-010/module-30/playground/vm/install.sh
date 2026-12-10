@@ -243,8 +243,8 @@ wait_as_student() {
 ASTRONA_LAB_FILE
 write_file 0755 bootstrap/setup.sh <<'ASTRONA_LAB_FILE'
 #!/usr/bin/env bash
-# Playground: Fedora 45 with the pinned Podman and podman-compose, a systemd
-# user session for student, and nginx and valkey in the rootless store.
+# Playground: Fedora 45 with the pinned Podman, a systemd user session for
+# student, and nginx and busybox in the rootless store.
 set -euo pipefail
 lab="ats-143-playground-010-03"
 if [[ "$(cat /etc/astrona-lab 2>/dev/null)" != "$lab" ]]; then
@@ -254,6 +254,6 @@ fi
 source "$(dirname "$0")/helpers.sh"
 install_podman
 enable_linger
-preload_image "$IMAGE_NGINX" "$IMAGE_VALKEY"
+preload_image "$IMAGE_NGINX" "$IMAGE_BUSYBOX"
 ASTRONA_LAB_FILE
 bash "$lab/bootstrap/setup.sh"

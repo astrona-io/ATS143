@@ -1,149 +1,149 @@
-# Knowledge check for module 20. Contract: scripts/ci/question-bank.schema.json.
+# Knowledge check for section 010 module 20. Contract: scripts/ci/question-bank.schema.json.
 # Keep question ids stable once published.
 schema_version: 1
 kind: question_bank
-id: ats143-010-02
+id: ats143-010-05
 course_id: ATS143
 status: alpha
 provenance: Original practice material written for this course; not official exam questions.
 scope:
   type: module
   id: section-010/module-20
-  title: Images And Registries
+  title: Working Inside Containers
 placement:
   position: after
   reading: sections/section-010/module-20/course-100-summary.md
 questions:
-- id: ats143-010-02-q01
+- id: ats143-010-05-q01
   type: single_choice
   difficulty: beginner
-  learning_objective: Read the parts of a fully qualified image name.
+  learning_objective: Print only the log lines you need with podman logs.
   source_readings:
-  - sections/section-010/module-20/course-010-image-names.md
-  prompt: In `docker.io/library/nginx:1.30.8-alpine`, which part is the registry?
+  - sections/section-010/module-20/course-010-logs-and-exec.md
+  prompt: You want only the log lines that the container `probe` wrote in the last 15 minutes, each with its time. Which command do you run?
   options:
   - id: a
-    text: docker.io
-    explanation: Correct.
+    text: podman logs -t --since 15m probe
+    explanation: Correct. -t adds the time of each line and --since 15m starts 15 minutes ago.
   - id: b
-    text: library/nginx
-    explanation: This is the repository on the registry.
+    text: podman logs -n 15 probe
+    explanation: -n is short for --names, not a line count or a time.
   - id: c
-    text: 1.30.8-alpine
-    explanation: This is the tag.
+    text: podman logs --tail 15 probe
+    explanation: --tail 15 prints the last 15 lines, whatever their time, and without timestamps.
   correct_option: a
-  explanation: A fully qualified name is registry/repository:tag.
-- id: ats143-010-02-q02
+  explanation: --since and --until filter by time, -t shows the time, and --tail limits the number of lines.
+- id: ats143-010-05-q02
   type: single_choice
   difficulty: beginner
-  learning_objective: Read the parts of a fully qualified image name.
+  learning_objective: Print only the log lines you need with podman logs.
   source_readings:
-  - sections/section-010/module-20/course-010-image-names.md
-  prompt: Which part of an image reference always names one exact image and never moves?
+  - sections/section-010/module-20/course-010-logs-and-exec.md
+  prompt: The container `probe` has exited. What does `podman logs probe` do?
   options:
   - id: a
-    text: The repository
-    explanation: A repository holds many images.
+    text: It prints the lines the container wrote before it stopped.
+    explanation: Correct. The log driver keeps the lines until the container is removed.
   - id: b
-    text: The digest after @
-    explanation: Correct.
+    text: It fails because the container is not running.
+    explanation: That is true for podman exec, not for podman logs.
   - id: c
-    text: The tag
-    explanation: The owner can push a new image under the same tag.
-  correct_option: b
-  explanation: A digest such as @sha256:... is computed from the image itself.
-- id: ats143-010-02-q03
-  type: single_choice
-  difficulty: intermediate
-  learning_objective: Explain how Podman resolves a short name.
-  source_readings:
-  - sections/section-010/module-20/course-010-image-names.md
-  prompt: A script runs `podman pull myapp` on Fedora and fails with `short-name resolution enforced but cannot prompt without a TTY`. What is the best fix?
-  options:
-  - id: a
-    text: Run the script with sudo.
-    explanation: Root reads the same settings and fails the same way.
-  - id: b
-    text: Add -it to podman pull.
-    explanation: podman pull has no -it option.
-  - id: c
-    text: Use the fully qualified name of the image in the script.
-    explanation: Correct.
-  correct_option: c
-  explanation: With enforcing mode and several search registries, Podman needs a terminal to ask; a full name needs no question.
-- id: ats143-010-02-q04
-  type: single_choice
-  difficulty: beginner
-  learning_objective: Find the registry configuration files.
-  source_readings:
-  - sections/section-010/module-20/course-010-image-names.md
-  prompt: Where does Fedora keep the table of short-name aliases such as busybox?
-  options:
-  - id: a
-    text: /etc/containers/registries.conf.d/000-shortnames.conf
-    explanation: Correct.
-  - id: b
-    text: /etc/containers/storage.conf
-    explanation: This file configures storage.
-  - id: c
-    text: ~/.local/share/containers/storage
-    explanation: This is the rootless store.
+    text: It starts the container again to collect new lines.
+    explanation: podman logs only reads stored lines; it never starts a container.
   correct_option: a
-  explanation: Drop-in files in registries.conf.d add settings, including aliases.
-- id: ats143-010-02-q05
+  explanation: Logs stay with the container until podman rm removes it.
+- id: ats143-010-05-q03
   type: single_choice
   difficulty: beginner
-  learning_objective: Give an image another name with podman tag.
+  learning_objective: Run a command inside a container with podman exec -u, -w and -e.
   source_readings:
-  - sections/section-010/module-20/course-020-tag-push-remove.md
-  prompt: What does `podman tag docker.io/library/busybox:1.37.0 localhost:5000/tools/busybox:1.37.0` do?
+  - sections/section-010/module-20/course-010-logs-and-exec.md
+  prompt: You must create `/tmp/handover.txt` inside the container `beacon` so that the file belongs to the user `nginx`. Which command does this?
   options:
   - id: a
-    text: It copies the image to a new image ID.
-    explanation: Both names share one image ID.
+    text: podman exec -u nginx beacon touch /tmp/handover.txt
+    explanation: Correct. -u nginx runs touch as nginx, so nginx owns the new file.
   - id: b
-    text: It adds a second name to the same image in your store.
-    explanation: Correct.
+    text: podman exec beacon touch /tmp/handover.txt
+    explanation: Without -u the command runs as the user the image names, root here, so root owns the file.
   - id: c
-    text: It uploads the image to localhost:5000.
-    explanation: podman push uploads; tag only adds a name.
-  correct_option: b
-  explanation: podman tag copies nothing; it adds a name.
-- id: ats143-010-02-q06
-  type: single_choice
-  difficulty: beginner
-  learning_objective: Push an image to a registry.
-  source_readings:
-  - sections/section-010/module-20/course-020-tag-push-remove.md
-  prompt: How does `podman push` know which registry to upload an image to?
-  options:
-  - id: a
-    text: From the first search registry.
-    explanation: The search list is only for short names when pulling.
-  - id: b
-    text: From the last podman login.
-    explanation: Login stores credentials; it does not pick the target.
-  - id: c
-    text: From the registry part of the image name.
-    explanation: Correct.
-  correct_option: c
-  explanation: Tag the image with the target registry first, then push that name.
-- id: ats143-010-02-q07
-  type: single_choice
-  difficulty: intermediate
-  learning_objective: Remove image names and images.
-  source_readings:
-  - sections/section-010/module-20/course-020-tag-push-remove.md
-  prompt: An image has two names. You run `podman rmi` with one of the names. What happens?
-  options:
-  - id: a
-    text: Podman prints Untagged and keeps the image under its other name.
-    explanation: Correct.
-  - id: b
-    text: Podman deletes the image and both names.
-    explanation: That happens with the image ID, or when the last name goes.
-  - id: c
-    text: Podman refuses because the image has two names.
-    explanation: podman rmi removes one name without complaint.
+    text: podman exec -e USER=nginx beacon touch /tmp/handover.txt
+    explanation: -e only sets an environment variable; it does not change the user that runs the command.
   correct_option: a
-  explanation: Only removing the last name deletes the image itself.
+  explanation: -u (--user) sets the user, -w the working folder and -e an environment variable for one exec command.
+- id: ats143-010-05-q04
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Read the exit code of podman exec.
+  source_readings:
+  - sections/section-010/module-20/course-010-logs-and-exec.md
+  prompt: A script runs `podman exec beacon nosuchcommand` and reads `$?`. The command does not exist in the container. Which exit code does the script see?
+  options:
+  - id: a
+    text: '127'
+    explanation: Correct. Podman returns 127 when the command is not found in the container.
+  - id: b
+    text: '125'
+    explanation: 125 means Podman itself failed, for example because the container is not running.
+  - id: c
+    text: '0'
+    explanation: The command could not run, so podman exec does not report success.
+  correct_option: a
+  explanation: 125 is a Podman error, 126 a command that cannot be run, 127 a command that does not exist; any other code is the command's own.
+- id: ats143-010-05-q05
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Attach to the main program of a container and detach without stopping it.
+  source_readings:
+  - sections/section-010/module-20/course-020-attach-and-detach.md
+  prompt: You are attached to the shell of the container `cargo` with `podman attach cargo`. How do you get back to your own shell and keep `cargo` running?
+  options:
+  - id: a
+    text: Press ctrl-p, then ctrl-q.
+    explanation: Correct. These are the default detach keys; the main program keeps running.
+  - id: b
+    text: Type exit.
+    explanation: exit ends the shell, the main program, so the container stops.
+  - id: c
+    text: Press Ctrl+C twice.
+    explanation: Ctrl+C goes to the main program; it does not disconnect your terminal.
+  correct_option: a
+  explanation: The detach keys disconnect the terminal; --detach-keys sets other keys.
+- id: ats143-010-05-q06
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Copy files between the host and a container with podman cp.
+  source_readings:
+  - sections/section-010/module-20/course-030-copy-files.md
+  prompt: Which command copies the nginx configuration out of the container `beacon` into your home folder?
+  options:
+  - id: a
+    text: podman cp beacon:/etc/nginx/conf.d/default.conf ~/default.conf
+    explanation: Correct. The container path comes first, with the container name and a colon in front.
+  - id: b
+    text: podman cp /etc/nginx/conf.d/default.conf ~/default.conf
+    explanation: "Without beacon: in front, both paths are on the host."
+  - id: c
+    text: podman exec beacon cp /etc/nginx/conf.d/default.conf ~/default.conf
+    explanation: This runs cp inside the container, so the copy stays inside the container.
+  correct_option: a
+  explanation: podman cp takes a source and a destination; a container path starts with the container name and a colon.
+- id: ats143-010-05-q07
+  type: single_choice
+  difficulty: beginner
+  learning_objective: List the files that changed inside a container with podman diff.
+  source_readings:
+  - sections/section-010/module-20/course-030-copy-files.md
+  prompt: After you copy `status.html` into `beacon`, `podman diff beacon` prints `A /usr/share/nginx/html/status.html`. What does the `A` mean?
+  options:
+  - id: a
+    text: The file was added to the container's writable layer; the image does not have it.
+    explanation: Correct. A stands for added, C for changed and D for deleted.
+  - id: b
+    text: The file is an archive.
+    explanation: podman diff does not describe file types, only whether a path was added, changed or deleted.
+  - id: c
+    text: The file is attached to the host and changes there too.
+    explanation: podman cp makes a copy; the container file and the host file are separate.
+  correct_option: a
+  explanation: podman diff compares the container's writable layer with its image.

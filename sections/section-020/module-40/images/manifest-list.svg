@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 300" width="820" height="300" role="img" aria-labelledby="title desc">
+  <title id="title">One tag pointing to a manifest list with an image per platform</title>
+  <desc id="desc">The tag localhost:5000/fleet/probe:1.0 points to a manifest list. The list has one entry for linux/amd64 and one for linux/arm64 variant v8, each naming an image manifest by digest. A pull on an amd64 machine fetches the amd64 image; a pull on an arm64 machine fetches the arm64 image.</desc>
+  <style>
+    .box { fill: #f4f5f7; stroke: #5b6472; }
+    .ok { fill: #e3f5e8; stroke: #2f855a; }
+    .blue { fill: #e6f0fb; stroke: #2b6cb0; }
+    .ask { fill: #fff7e0; stroke: #b7791f; }
+    .box, .ok, .blue, .ask { stroke-width: 1.5; }
+    .frame { fill: none; stroke: #9aa5b4; stroke-width: 1.5; stroke-dasharray: 5 4; }
+    text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 14px; fill: #1f2933; }
+    .code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; }
+    .label { font-size: 13px; font-weight: 600; fill: #7b8494; }
+    .small { font-size: 12px; fill: #52606d; }
+    .strong { font-weight: 600; }
+    .line { fill: none; stroke: #7b8494; stroke-width: 1.5; }
+    .okline { fill: none; stroke: #2f855a; stroke-width: 1.75; }
+  </style>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path fill="#7b8494" d="M0 0 L10 5 L0 10 z"/></marker>
+    <marker id="arrowok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path fill="#2f855a" d="M0 0 L10 5 L0 10 z"/></marker>
+  </defs>
+  <rect class="ask" x="250" y="15" width="320" height="44" rx="8"/><text x="410" y="42" text-anchor="middle" class="code strong">localhost:5000/fleet/probe:1.0</text>
+  <rect class="box" x="250" y="90" width="320" height="56" rx="8"/><text x="410" y="113" text-anchor="middle" class="strong">manifest list (image index)</text><text x="410" y="133" text-anchor="middle" class="small">one entry per platform</text>
+  <path class="line" d="M410 59 V88" marker-end="url(#arrow)"/>
+  <rect class="blue" x="60" y="180" width="300" height="56" rx="8"/><text x="210" y="203" text-anchor="middle" class="code strong">linux/amd64</text><text x="210" y="223" text-anchor="middle" class="code small">sha256:66a6306d...</text>
+  <rect class="blue" x="460" y="180" width="300" height="56" rx="8"/><text x="610" y="203" text-anchor="middle" class="code strong">linux/arm64 (v8)</text><text x="610" y="223" text-anchor="middle" class="code small">sha256:d82c2ab9...</text>
+  <path class="line" d="M330 146 L240 178" marker-end="url(#arrow)"/>
+  <path class="line" d="M490 146 L580 178" marker-end="url(#arrow)"/>
+  <text x="210" y="270" text-anchor="middle" class="small">pulled on an amd64 machine</text>
+  <text x="610" y="270" text-anchor="middle" class="small">pulled on an arm64 machine</text>
+  <path class="okline" d="M210 236 V255" marker-end="url(#arrowok)"/>
+  <path class="okline" d="M610 236 V255" marker-end="url(#arrowok)"/>
+</svg>

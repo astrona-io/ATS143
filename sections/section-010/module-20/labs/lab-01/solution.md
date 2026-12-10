@@ -1,65 +1,97 @@
 ---
 title: Terminal walkthrough
 order: 10
-summary: Tag both images with a localhost:5000 name, push them, check the registry with curl and remove the new names again.
+summary: Copy a page into beacon-143 and its configuration out with podman cp, save the ERROR lines of probe-143 and create a file as nginx with podman exec -u.
 ---
-# Push Images From Two Registries To The Lab Registry — Solution
+# Copy Files, Filter Logs And Exec As Another User — Solution
 
-You solve this lab with `podman tag`, `podman push` and `podman rmi`. Keep `astrona submit --watch` running in a second terminal: it grades the lab again and again while you work and records nothing. Each check below turns green as you finish its task.
+You solve this lab with `podman cp`, `podman logs` with `grep`, and `podman exec -u`. Keep `astrona submit --watch` running in a second terminal: it grades the lab again and again while you work and records nothing. Each check below turns green as you finish its task.
 
 ## Step 1: look at the starting state
 
-List your images and ask the registry what it holds:
+List the containers, the page on the host and the log of `probe-143`:
 
 ```sh
-podman images
-curl -s http://localhost:5000/v2/_catalog
+podman ps
+ls ~/beacon-143
+podman logs probe-143
 ```
 
-`podman images` lists `quay.io/podman/hello` and `docker.io/library/busybox`. The registry answers `{"repositories":[]}`. Every check fails at this point.
+`podman ps` shows `beacon-143` and `probe-143`, both `Up`. `~/beacon-143` holds only `status.html`. The log of `probe-143` has five lines:
 
-## Step 2: push the hello image (check `pushed-hello`)
+```text
+INFO probe-143 started
+ERROR sensor 7 offline
+INFO retry 1
+ERROR sensor 9 offline
+INFO waiting
+```
 
-Give the image a name on the lab registry, then push it:
+Every check fails at this point.
+
+## Step 2: copy the page into the container (check `status-page`)
+
+nginx serves the folder `/usr/share/nginx/html`. Copy the page there and ask nginx for it:
 
 ```sh
-podman tag quay.io/podman/hello:latest localhost:5000/apps/hello-143:1.0
-podman push localhost:5000/apps/hello-143:1.0
-curl -s http://localhost:5000/v2/apps/hello-143/tags/list
+podman cp ~/beacon-143/status.html beacon-143:/usr/share/nginx/html/status.html
+curl -s http://localhost:8243/status.html
 ```
 
 ```text
-{"name":"apps/hello-143","tags":["1.0"]}
+<h1>beacon-143 online</h1>
 ```
 
-The check `pushed-hello` passes.
+The check `status-page` passes.
 
-## Step 3: push the busybox image (check `pushed-busybox`)
+## Step 3: copy the configuration out (check `default-conf`)
+
+Put the container path first and the host path second:
 
 ```sh
-podman tag docker.io/library/busybox:1.37.0 localhost:5000/tools/busybox-143:1.37.0
-podman push localhost:5000/tools/busybox-143:1.37.0
-curl -s http://localhost:5000/v2/tools/busybox-143/tags/list
+podman cp beacon-143:/etc/nginx/conf.d/default.conf ~/beacon-143/default.conf
+head -1 ~/beacon-143/default.conf
 ```
 
 ```text
-{"name":"tools/busybox-143","tags":["1.37.0"]}
+server {
 ```
 
-The check `pushed-busybox` passes.
+The check `default-conf` passes.
 
-## Step 4: remove the new names (check `local-tags-removed`)
+## Step 4: save the ERROR lines (check `error-lines`)
 
-Remove the two `localhost:5000` names by name, not by image ID:
+Create the folder, then pass the log through `grep`. `2>&1` also sends the lines the program wrote to standard error through the pipe:
 
 ```sh
-podman rmi localhost:5000/apps/hello-143:1.0 localhost:5000/tools/busybox-143:1.37.0
-podman images
+mkdir -p ~/probe-143
+podman logs probe-143 2>&1 | grep ERROR > ~/probe-143/errors.log
+cat ~/probe-143/errors.log
 ```
 
-Podman prints two `Untagged:` lines and no `Deleted:` line, because both images still have their original names. `podman images` again lists only `quay.io/podman/hello` and `docker.io/library/busybox`. The check `local-tags-removed` passes.
+```text
+ERROR sensor 7 offline
+ERROR sensor 9 offline
+```
 
-## Step 5: submit
+The check `error-lines` passes.
+
+## Step 5: create a file as nginx (check `handover`)
+
+`-u nginx` runs the command as the user `nginx` inside the container, so `nginx` owns the new file:
+
+```sh
+podman exec -u nginx beacon-143 touch /tmp/handover.txt
+podman exec beacon-143 stat -c '%U %n' /tmp/handover.txt
+```
+
+```text
+nginx /tmp/handover.txt
+```
+
+The check `handover` passes.
+
+## Step 6: submit
 
 When `astrona submit --watch` shows every check passing, stop it and run `astrona submit`. This grades the lab for real, ends the attempt and removes the lab.
 

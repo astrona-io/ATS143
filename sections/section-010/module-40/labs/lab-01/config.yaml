@@ -45,18 +45,23 @@ testing:
     source: vm/wait-solved.sh
 validation:
   scripts:
-  - name: stopped-removed
-    description: No stopped containers are left and svc-143 still runs
+  - name: beacon-always
+    description: Container beacon-143 runs nginx:1.30.8-alpine with host port 8343 published to container port 80 and the restart policy always
     type: file
-    source: vm/validate-stopped-removed.sh
+    source: vm/validate-beacon-always.sh
     points: 3
-  - name: dangling-removed
-    description: No dangling images are left and localhost/keep-143:1.0 is kept
+  - name: restart-on-boot
+    description: podman-restart.service is enabled in the user session of student, with lingering on
     type: file
-    source: vm/validate-dangling-removed.sh
-    points: 4
-  - name: unused-removed
-    description: docker.io/valkey/valkey:9.2.1-alpine is removed and localhost/keep-143:1.0 is kept
+    source: vm/validate-restart-on-boot.sh
+    points: 2
+  - name: cargo-limits
+    description: Container cargo-143 runs valkey:9.2.1-alpine with a 256 MiB memory limit and 0.5 CPUs
     type: file
-    source: vm/validate-unused-removed.sh
+    source: vm/validate-cargo-limits.sh
     points: 3
+  - name: probe-memory
+    description: The existing container probe-143 runs with a memory limit of 128 MiB
+    type: file
+    source: vm/validate-probe-memory.sh
+    points: 2

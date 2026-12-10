@@ -1,0 +1,149 @@
+# Knowledge check for section 020 module 40. Contract: scripts/ci/question-bank.schema.json.
+# Keep question ids stable once published.
+schema_version: 1
+kind: question_bank
+id: ats143-020-04
+course_id: ATS143
+status: alpha
+provenance: Original practice material written for this course; not official exam questions.
+scope:
+  type: module
+  id: section-020/module-40
+  title: Save, Load And Multi-Arch Manifests
+placement:
+  position: after
+  reading: sections/section-020/module-40/course-100-summary.md
+questions:
+- id: ats143-020-04-q01
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Write images to an archive file with podman save.
+  source_readings:
+  - sections/section-020/module-40/course-010-save-and-load.md
+  prompt: Which command writes busybox and hello into one archive file?
+  options:
+  - id: a
+    text: podman save -m -o images.tar docker.io/library/busybox:1.37.0 quay.io/podman/hello:latest
+    explanation: Correct.
+  - id: b
+    text: podman save --format oci-archive -o images.tar docker.io/library/busybox:1.37.0 quay.io/podman/hello:latest
+    explanation: The oci-archive format holds one image only.
+  - id: c
+    text: podman export -o images.tar docker.io/library/busybox:1.37.0 quay.io/podman/hello:latest
+    explanation: podman export writes the file system of one container, not images.
+  correct_option: a
+  explanation: Several images need -m, which works with the default docker-archive format.
+- id: ats143-020-04-q02
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Read an archive back into the store with podman load.
+  source_readings:
+  - sections/section-020/module-40/course-010-save-and-load.md
+  prompt: You copied images.tar to a machine without registry access. Which command puts its images into the store?
+  options:
+  - id: a
+    text: podman import images.tar
+    explanation: podman import makes one flat image from a file system archive.
+  - id: b
+    text: podman load -i images.tar
+    explanation: Correct.
+  - id: c
+    text: podman pull images.tar
+    explanation: podman pull reads from a registry.
+  correct_option: b
+  explanation: podman load reads a saved archive and keeps the image names stored in it.
+- id: ats143-020-04-q03
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Tell podman save apart from podman export.
+  source_readings:
+  - sections/section-020/module-40/course-010-save-and-load.md
+  prompt: What do you lose when you move busybox with podman export and podman import instead of podman save and podman load?
+  options:
+  - id: a
+    text: Nothing; both pairs give the same image.
+    explanation: The imported image has one layer and no settings.
+  - id: b
+    text: Only the image name; the layers and settings stay.
+    explanation: The layers and settings are lost too.
+  - id: c
+    text: The layers, history and settings such as the default command.
+    explanation: Correct.
+  correct_option: c
+  explanation: podman export writes only the file system of a container.
+- id: ats143-020-04-q04
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Explain what a manifest list is.
+  source_readings:
+  - sections/section-020/module-40/course-020-multi-arch-manifests.md
+  prompt: What does a manifest list hold?
+  options:
+  - id: a
+    text: One entry per platform, each naming an image manifest by digest.
+    explanation: Correct.
+  - id: b
+    text: The layers of every image, packed into one file.
+    explanation: That describes an archive file, not a manifest list.
+  - id: c
+    text: The list of tags in a repository.
+    explanation: The registry tags list is a different document.
+  correct_option: a
+  explanation: OCI calls a manifest list an image index.
+- id: ats143-020-04-q05
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Explain how Podman picks an image from a manifest list.
+  source_readings:
+  - sections/section-020/module-40/course-020-multi-arch-manifests.md
+  prompt: On an amd64 machine you need the arm64 image of busybox:1.37.0 to save it for another machine. What do you run?
+  options:
+  - id: a
+    text: podman pull busybox:1.37.0-arm64
+    explanation: A tag does not choose the platform; the manifest list does.
+  - id: b
+    text: podman pull --arch arm64 docker.io/library/busybox:1.37.0
+    explanation: Correct.
+  - id: c
+    text: podman pull docker.io/library/busybox:1.37.0
+    explanation: Without --arch Podman picks the image for the machine it runs on.
+  correct_option: b
+  explanation: --arch overrides the platform Podman picks from the list.
+- id: ats143-020-04-q06
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Build a manifest list with podman manifest create and add.
+  source_readings:
+  - sections/section-020/module-40/course-020-multi-arch-manifests.md
+  prompt: The list localhost:5000/fleet/probe:1.0 exists. Which command adds the amd64 image to it?
+  options:
+  - id: a
+    text: podman manifest add docker://localhost:5000/base/busybox:amd64 localhost:5000/fleet/probe:1.0
+    explanation: The list comes first, the image second.
+  - id: b
+    text: podman tag localhost:5000/base/busybox:amd64 localhost:5000/fleet/probe:1.0
+    explanation: This moves the name to a single image and leaves no list.
+  - id: c
+    text: podman manifest add localhost:5000/fleet/probe:1.0 docker://localhost:5000/base/busybox:amd64
+    explanation: Correct.
+  correct_option: c
+  explanation: podman manifest add reads the platform from the image and records it in the list.
+- id: ats143-020-04-q07
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Push a manifest list with podman manifest push.
+  source_readings:
+  - sections/section-020/module-40/course-020-multi-arch-manifests.md
+  prompt: What does podman manifest push localhost:5000/fleet/probe:1.0 upload by default?
+  options:
+  - id: a
+    text: Only the list document.
+    explanation: --all is on by default.
+  - id: b
+    text: The list and every image it names.
+    explanation: Correct.
+  - id: c
+    text: Only the image for the machine you run it on.
+    explanation: The push copies the images of every platform in the list.
+  correct_option: b
+  explanation: With --all, the default, the list never points at a missing image.

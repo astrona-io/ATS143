@@ -12,22 +12,60 @@ You read how each idea works, try it in your own playground, and then prove it i
 
 ## What you will learn
 
+### Running Containers
+
 **Running containers.** Run, list, inspect, stop, start and remove containers, and read their logs, processes and resource use.
 
 - Run And List Containers
 - Look Inside A Container
 - Stop, Start And Remove
 
+**Working inside containers.** Filter logs, run commands as another user with `podman exec`, attach and detach, and copy files with `podman cp`.
+
+- Logs And Exec In Depth
+- Attach And Detach
+- Copy Files In And Out
+
+**Environment, entrypoint and command.** Set environment variables with `-e` and `--env-file`, and read and replace the entrypoint and command of an image.
+
+- Environment Variables
+- Entrypoint And Command
+
+**Restart policies and resource limits.** Keep containers running with `--restart` and `podman-restart.service`, and limit memory and CPU with `--memory` and `--cpus`.
+
+- Restart Policies
+- Memory And CPU Limits
+
+### Images And Registries
+
 **Images and registries.** Fully qualified and short image names, `registries.conf`, and pulling, tagging, pushing and removing images.
 
 - Image Names And Short Names
 - Tag, Push And Remove
 
-**Coming from Docker.** Keep your Docker habits with an alias, run Compose files with `podman compose`, and serve the Docker-compatible API from `podman.socket`.
+**Look inside an image.** Read settings, layers and digests with `podman image inspect` and `podman history`, and read registry images with `skopeo inspect` without pulling them.
+
+- Image Inspect And History
+- Inspect Without Pulling
+
+**Private registries.** Log in with `podman login`, find `auth.json`, and trust a private certificate authority with `certs.d`.
+
+- Log In And Credentials
+- TLS And Certificates
+
+**Save, load and multi-arch manifests.** Move images as archives with `podman save` and `podman load`, and push a manifest list with `podman manifest`.
+
+- Save And Load Images
+- Multi-Arch Manifests
+
+### Docker And Housekeeping
+
+**Coming from Docker.** Keep your Docker habits with an alias, run Compose files with `podman compose`, serve the Docker-compatible API from `podman.socket` and choose the compose provider.
 
 - Docker Habits In Podman
 - Compose Files With Podman
 - The Docker-Compatible API Socket
+- Choose A Compose Provider
 
 **Cleaning up.** Measure disk use with `podman system df`, free space with the prune commands without losing work, and know what `podman system reset` deletes.
 

@@ -1,42 +1,51 @@
 # Live checks for ats-143-lab-010-02-01. Runs inside testing/check.py.
-# The registry on localhost:5000 must hold each source image under its new
-# name; the config digest of the pushed manifest is the source image ID.
-
-REGISTRY = 'http://127.0.0.1:5000/v2/'
-ACCEPT = [
-    'application/vnd.oci.image.manifest.v1+json',
-    'application/vnd.docker.distribution.manifest.v2+json',
-]
-HELLO = ('quay.io/podman/hello:latest', 'apps/hello-143', '1.0')
-BUSYBOX = ('docker.io/library/busybox:1.37.0', 'tools/busybox-143', '1.37.0')
+# Each outcome first needs the file or object the learner creates, so the
+# untouched lab fails every check.
 
 
-def registry(path, headers=()):
-    args = ['curl', '-fsS', '--max-time', '10']
-    for header in headers:
-        args += ['-H', header]
-    result = command(args + [REGISTRY + path], success=False)
-    assert result.returncode == 0, 'The registry on localhost:5000 has no ' + path.split('/manifests/')[0].split('/tags/')[0]
-    return json.loads(result.stdout)
+def running(name):
+    assert exists('container', name), 'Missing container ' + name
+    data = inspect('container', name)
+    assert data.get('State', {}).get('Running') is True, 'Container ' + name + ' must be running'
+    return data
 
 
-def pushed(source, repository, tag):
-    tags = registry(f'{repository}/tags/list').get('tags') or []
-    assert tag in tags, f'localhost:5000/{repository} has no tag {tag}'
-    manifest = registry(f'{repository}/manifests/{tag}', ['Accept: ' + ', '.join(ACCEPT)])
-    assert exists('image', source), 'Keep the image ' + source
-    expected = 'sha256:' + inspect('image', source)['Id']
-    assert manifest.get('config', {}).get('digest') == expected, f'localhost:5000/{repository}:{tag} is not {source}'
+def inside(path):
+    result = podman('exec', 'beacon-143', 'cat', path, success=False)
+    assert result.returncode == 0, 'Missing ' + path + ' inside beacon-143'
+    return result.stdout
 
 
-if wants('pushed-hello'):
-    pushed(*HELLO)
+if wants('status-page'):
+    running('beacon-143')
+    page = inside('/usr/share/nginx/html/status.html')
+    host = user_file('beacon-143/status.html')
+    assert host.strip(), '~/beacon-143/status.html is empty'
+    assert page == host, 'status.html inside beacon-143 differs from ~/beacon-143/status.html'
+    served = command(['curl', '-fsS', '--max-time', '5', 'http://127.0.0.1:8243/status.html'], success=False)
+    assert served.returncode == 0, 'http://localhost:8243/status.html does not answer'
+    assert served.stdout == host, 'http://localhost:8243/status.html does not serve ~/beacon-143/status.html'
 
-if wants('pushed-busybox'):
-    pushed(*BUSYBOX)
+if wants('default-conf'):
+    running('beacon-143')
+    copied = user_file('beacon-143/default.conf')
+    original = inside('/etc/nginx/conf.d/default.conf')
+    assert original.strip(), '/etc/nginx/conf.d/default.conf inside beacon-143 is empty'
+    assert copied == original, '~/beacon-143/default.conf differs from /etc/nginx/conf.d/default.conf in beacon-143'
 
-if wants('local-tags-removed'):
-    pushed(*HELLO)
-    pushed(*BUSYBOX)
-    for _, repository, tag in (HELLO, BUSYBOX):
-        assert not exists('image', f'localhost:5000/{repository}:{tag}'), f'Remove the name localhost:5000/{repository}:{tag} from your store'
+if wants('error-lines'):
+    saved = user_file('probe-143/errors.log')
+    assert exists('container', 'probe-143'), 'Missing container probe-143; keep it'
+    logs = podman('logs', 'probe-143', success=False)
+    assert logs.returncode == 0, 'podman logs probe-143 failed'
+    expected = [line for line in (logs.stdout + logs.stderr).splitlines() if 'ERROR' in line]
+    assert expected, 'probe-143 has no ERROR lines in its logs'
+    lines = [line for line in saved.splitlines() if line.strip()]
+    assert not any('ERROR' not in line for line in lines), 'errors.log holds lines without ERROR'
+    assert sorted(lines) == sorted(expected), 'errors.log must hold every ERROR line of probe-143, each once'
+
+if wants('handover'):
+    running('beacon-143')
+    owner = podman('exec', 'beacon-143', 'stat', '-c', '%U', '/tmp/handover.txt', success=False)
+    assert owner.returncode == 0, 'Missing /tmp/handover.txt inside beacon-143'
+    assert owner.stdout.strip() == 'nginx', '/tmp/handover.txt must belong to nginx, not ' + owner.stdout.strip()

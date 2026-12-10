@@ -1,32 +1,16 @@
 ---
 title: Common mistakes
 order: 30
-summary: The mistakes the checks reject, with the symptom and the fix for each.
+summary: The mistakes the graders reject, with the symptom and the fix.
 ---
-# Free Disk Space Without Losing Work — Common Mistakes
+# Keep Containers Running And Limit Their Resources — Common Mistakes
 
-These are the mistakes that make a check fail, with what you see and how to fix it.
+**The policy is missing on beacon-143.** `podman start` and `podman restart` do not set a policy, and `.HostConfig.RestartPolicy.Name` stays `no`. Set it with `podman update --restart always beacon-143`, or remove the container and run it again with `--restart always`.
 
-## Pruning with -a
+**The unit is enabled for root.** `sudo systemctl enable podman-restart.service` enables the system unit of root, which starts only the containers of root. The check `restart-on-boot` reads the user session of `student`. Run `systemctl --user enable podman-restart.service` as `student`.
 
-Symptom: every check fails with "The image localhost/keep-143:1.0 was removed; keep it".
+**The limit has no unit.** `--memory 256` means 256 bytes, and the container fails to start with the error `the memory limit could be too low`. Write `--memory 256m`.
 
-`podman image prune -a` and `podman system prune -a` remove every image no container uses, including the images you were asked to keep. The removed images cannot come back in this lab. Start a new attempt and prune without `-a`.
+**The CPU limit is a percent.** `--cpus 50` sets a limit of fifty processors, which limits nothing on a machine with two, and `.HostConfig.NanoCpus` shows 50000000000. Half of one processor is `--cpus 0.5`.
 
-## Resetting the store
-
-Symptom: every check fails with "The running container svc-143 was removed".
-
-`podman system reset` removes everything, including running containers. Start a new attempt and use the prune commands.
-
-## Leaving the valkey image
-
-Symptom: `stopped-removed` and `dangling-removed` pass, `unused-removed` fails.
-
-The valkey image has a name, so prunes without `-a` keep it. Remove it by name: `podman rmi docker.io/valkey/valkey:9.2.1-alpine`.
-
-## Working as root
-
-Symptom: the checks still list the leftovers after `sudo podman container prune`.
-
-`sudo` works on root's store, which is separate. Run the commands as `student`, without `sudo`.
+**probe-143 was created again.** Removing `probe-143` and running a new container with `--memory 128m` gives the right limit, but a new container ID, and the check `probe-memory` fails. The task asks you to change the running container: use `podman update --memory 128m probe-143`. If you already removed it, reset the lab.

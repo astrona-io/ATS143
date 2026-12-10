@@ -1,26 +1,14 @@
 ---
-title: Why it works
+title: Why the solution works
 order: 20
-summary: Why the prunes without -a keep the named images, and why the valkey image needs its own podman rmi.
+summary: Which Podman component applies the restart policy, which unit starts containers at boot, and how the kernel enforces the limits.
 ---
-# Free Disk Space Without Losing Work — Why It Works
+# Keep Containers Running And Limit Their Resources — Why It Works
 
-This page explains what each step removes and what the checks look at.
+`--restart always` stores the restart policy in the configuration of `beacon-143`, where `podman inspect` shows it in `.HostConfig.RestartPolicy.Name`. While the machine runs, conmon, the monitor process of the container, notices when nginx ends and runs Podman, which reads the policy and starts the container again. The policy does not react to `podman stop`, so a container you stop yourself stays stopped.
 
-## Stopped containers
+conmon does not survive a shutdown. After a boot, the user unit `podman-restart.service` runs `podman start --all --filter should-start-on-boot=true` and starts every container with the policy `always`. The unit lives in the systemd user session of `student`, so you enable it with `systemctl --user`. Lingering makes systemd start that session at boot, before anybody logs in. The lab checks the enabled unit and lingering instead of a real reboot.
 
-`podman container prune` removes every container that does not run. `svc-143` runs, so it stays. The check lists containers with the status `exited` or `created` and expects none.
+`--memory 256m` and `--cpus 0.5` tell Podman to write the limits into the cgroup (control group) of `cargo-143`. The Linux kernel enforces them: it slows the container down when it wants more than half a processor, and its OOM (out of memory) killer ends it when it needs more than 256 MiB. Podman stores the limits as 268435456 bytes in `.HostConfig.Memory` and 500000000 billionths of a processor in `.HostConfig.NanoCpus`.
 
-## Dangling images
-
-Each build of `localhost/app-143:latest` made a new image and moved the name to it. The two earlier images kept no name, so they became dangling. `podman image prune` without `-a` removes only images without a name. `localhost/app-143:latest`, `localhost/keep-143:1.0` and the pulled images keep their names, so they stay. The check lists images with the filter `dangling=true` and expects none.
-
-Prune the containers first: a stopped container keeps its image in use, and an image in use is never pruned.
-
-## The unused valkey image
-
-The valkey image has a name, so no prune without `-a` removes it. `podman image prune -a` would, but it would also remove `localhost/keep-143:1.0` and `localhost/app-143:latest`, because no container uses them either. `podman rmi` with the name removes only the image you chose.
-
-## The guards
-
-Every check first confirms that `svc-143` runs and that `localhost/keep-143:1.0`, `localhost/app-143:latest` and the nginx image still exist. A prune with `-a`, `podman system reset` or a forced removal of `svc-143` fails every check, even though it frees more space.
+`podman update --memory 128m` writes the new limit into the cgroup of the running `probe-143` and into its configuration. The container keeps its ID and keeps running, which is why the grader can tell an update from a new container with the same name.

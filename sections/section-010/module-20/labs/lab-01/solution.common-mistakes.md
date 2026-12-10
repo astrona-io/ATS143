@@ -3,36 +3,42 @@ title: Common mistakes
 order: 30
 summary: The mistakes the checks reject, with the symptom and the fix for each.
 ---
-# Push Images From Two Registries To The Lab Registry — Common Mistakes
+# Copy Files, Filter Logs And Exec As Another User — Common Mistakes
 
 These are the mistakes that make a check fail, with what you see and how to fix it.
 
-## Pushing without a registry name
+## The page landed on the host
 
-Symptom: `podman push` asks for a login to `docker.io`, or fails with `requested access to the resource is denied`.
+Symptom: `status-page` fails with `Missing /usr/share/nginx/html/status.html inside beacon-143`.
 
-The image name has no `localhost:5000` part, so Podman pushes to the registry in the original name. Tag the image with the full `localhost:5000/...` name first and push that name.
+`podman cp ~/beacon-143/status.html /usr/share/nginx/html/` has no container name in the destination, so Podman treats both paths as host paths. Put `beacon-143:` in front of the container path.
 
-## A different repository or tag
+## The page went to the wrong folder
 
-Symptom: `pushed-hello` or `pushed-busybox` fails with "has no tag".
+Symptom: `status-page` fails, and `curl` prints a `404 Not Found` page.
 
-The names must match exactly: `localhost:5000/apps/hello-143:1.0` and `localhost:5000/tools/busybox-143:1.37.0`. Check with `curl -s http://localhost:5000/v2/_catalog`, tag again with the right name and push.
+nginx serves only `/usr/share/nginx/html`. Copy the page into that folder with the name `status.html`.
 
-## The wrong source image
+## The configuration was edited or typed by hand
 
-Symptom: a push check fails with "is not quay.io/podman/hello:latest" or "is not docker.io/library/busybox:1.37.0".
+Symptom: `default-conf` fails with `differs from /etc/nginx/conf.d/default.conf`.
 
-You tagged another image with the new name. Tag the right image again; `podman tag` moves the name. Then push again.
+The copy must match the file in the container byte for byte. Copy it again with `podman cp beacon-143:/etc/nginx/conf.d/default.conf ~/beacon-143/default.conf`.
 
-## Removing by image ID
+## The whole log was saved
 
-Symptom: `local-tags-removed` fails with "Keep the image".
+Symptom: `error-lines` fails with `errors.log holds lines without ERROR`.
 
-`podman rmi ad4f11f7c85f` removes every name of the image, also the original one. Pull the original back, for example `podman pull docker.io/library/busybox:1.37.0`, and remove only the `localhost:5000` names.
+Pass the log through `grep ERROR` before you save it, and use `>` to replace the file instead of `>>`, which adds to it.
 
-## Using sudo
+## The folder for the error file is missing
 
-Symptom: the checks do not see your images.
+Symptom: your shell prints `No such file or directory`, and `error-lines` fails with `Missing file ~/probe-143/errors.log`.
 
-`sudo podman` works with root's store. Run every command as `student`.
+Create the folder first with `mkdir -p ~/probe-143`.
+
+## The file belongs to root
+
+Symptom: `handover` fails with `/tmp/handover.txt must belong to nginx, not root`.
+
+Without `-u`, `podman exec` runs as `root`. Remove the file with `podman exec beacon-143 rm /tmp/handover.txt` and create it again with `podman exec -u nginx beacon-143 touch /tmp/handover.txt`.

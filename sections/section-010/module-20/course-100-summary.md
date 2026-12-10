@@ -1,16 +1,18 @@
 # Summary
 
-A fully qualified image name has a registry, a repository and a tag, such as `docker.io/library/nginx:1.30.8-alpine`. Without a tag Podman uses `latest`. A digest after `@` names one exact image and never moves, while a tag can be moved to a new image.
+A container keeps working while you look into it and change it. `podman logs` reads back the lines that conmon stored through the log driver, which is `journald` on Fedora. `--tail`, `--since`, `--until` and `-t` pick the lines you need, and `grep` finds the text. The lines stay until you remove the container, so they also tell you why a stopped container ended.
 
-A short name has no registry. Podman first looks for a matching image in your store, then for an alias in the drop-in files of `/etc/containers/registries.conf.d`, and last uses the search list `unqualified-search-registries` in `/etc/containers/registries.conf`. With `short-name-mode = "enforcing"` and more than one search registry, Podman asks you to choose in a terminal and refuses without one. `~/.config/containers/registries.conf` replaces the main file for one user.
+`podman exec` starts one more program inside a running container. `-u` chooses the user, `-w` the working folder and `-e` an environment variable for that one command. Its exit code is the code of the command, except for the three codes Podman keeps for itself: 125 when Podman fails, 126 when the command cannot run and 127 when it does not exist.
 
-`podman pull` stores an image, and `podman images` lists your images. `podman tag` adds a name to an image without copying it. `podman push` uploads an image to the registry in its name, after `podman login` when the registry needs it. `podman rmi` removes one name; when the last name goes, the image is deleted too.
+`podman attach` connects your terminal to the main program of a container instead of starting a new one. The detach keys, `ctrl-p,ctrl-q` by default and changed with `--detach-keys`, leave the program running. `exit` in an attached shell and Ctrl+C in a terminal attached to a server both end the main program, and the container stops.
 
-Key facts to remember:
+`podman cp` copies files and folders between the host and a container, in both directions and also when the container has stopped. A container path starts with the container name and a colon. `podman diff` lists what was added, changed or deleted in the writable layer of the container. Everything in that layer disappears with `podman rm`.
 
-- Use fully qualified names in scripts and files.
-- Tag an image with the target registry before you push it.
-- `podman tag` copies nothing; the names share one image ID.
-- A registry over plain HTTP needs `insecure = true` or `--tls-verify=false`.
+Key facts:
+
+- `--tail` limits the number of log lines; `-n` means `--names`.
+- `-u`, `-w` and `-e` of `podman exec` apply to that one command only.
+- The detach keys leave the main program running; `exit` stops it.
+- A container path in `podman cp` starts with the container name and a colon.
 
 <!-- astrona:playground:destroy -->

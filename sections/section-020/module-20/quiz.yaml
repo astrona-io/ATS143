@@ -1,0 +1,149 @@
+# Knowledge check for section 020 module 20. Contract: scripts/ci/question-bank.schema.json.
+# Keep question ids stable once published.
+schema_version: 1
+kind: question_bank
+id: ats143-020-02
+course_id: ATS143
+status: alpha
+provenance: Original practice material written for this course; not official exam questions.
+scope:
+  type: module
+  id: section-020/module-20
+  title: Look Inside An Image
+placement:
+  position: after
+  reading: sections/section-020/module-20/course-100-summary.md
+questions:
+- id: ats143-020-02-q01
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Pick one field of the image configuration with --format.
+  source_readings:
+  - sections/section-020/module-20/course-010-image-inspect-and-history.md
+  prompt: Which command prints only the default command of the image `docker.io/library/nginx:1.30.8-alpine`?
+  options:
+  - id: a
+    text: podman image inspect --format '{{.Config.Cmd}}' docker.io/library/nginx:1.30.8-alpine
+    explanation: Correct. Cmd lives in the image configuration, under Config.
+  - id: b
+    text: podman image inspect --format '{{.config.cmd}}' docker.io/library/nginx:1.30.8-alpine
+    explanation: Field names in the template are case sensitive, so this fails with a template error.
+  - id: c
+    text: podman history --format '{{.Cmd}}' docker.io/library/nginx:1.30.8-alpine
+    explanation: podman history lists build steps; it has no Cmd field.
+  correct_option: a
+  explanation: --format takes a Go template; {{.Config.Cmd}} prints the Cmd field of the configuration.
+- id: ats143-020-02-q02
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Tell what an exposed port in an image means.
+  source_readings:
+  - sections/section-020/module-20/course-010-image-inspect-and-history.md
+  prompt: '`podman image inspect` shows `map[80/tcp:{}]` under `Config.ExposedPorts`. What does that mean?'
+  options:
+  - id: a
+    text: Podman publishes port 80 on the host every time a container starts from the image.
+    explanation: An exposed port publishes nothing. You still need -p on podman run.
+  - id: b
+    text: The image author notes that the program listens on TCP port 80.
+    explanation: Correct. It is information in the configuration, not a port mapping.
+  - id: c
+    text: Only port 80 can be used inside containers from this image.
+    explanation: The program can listen on any port; the field does not restrict anything.
+  correct_option: b
+  explanation: EXPOSE only records the port in the image configuration; -p publishes a port.
+- id: ats143-020-02-q03
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Tell the image ID from the digest.
+  source_readings:
+  - sections/section-020/module-20/course-010-image-inspect-and-history.md
+  prompt: What is the difference between the `Id` and the `Digest` of an image?
+  options:
+  - id: a
+    text: They are two names for the same hash.
+    explanation: They hash different documents, so the values differ.
+  - id: b
+    text: The ID hashes the image configuration; the digest hashes the manifest.
+    explanation: Correct.
+  - id: c
+    text: The ID hashes the top layer; the digest hashes all layers together.
+    explanation: Neither value is a hash of layer contents.
+  correct_option: b
+  explanation: The image ID is the SHA-256 hash of the configuration; the digest is the SHA-256 hash of the manifest on the registry.
+- id: ats143-020-02-q04
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Read build steps with podman history and tell a step from a layer.
+  source_readings:
+  - sections/section-020/module-20/course-010-image-inspect-and-history.md
+  prompt: '`podman history` shows 20 lines for an image, but `RootFS.Layers` lists only 8 layers. Why?'
+  options:
+  - id: a
+    text: Steps such as ENV, EXPOSE and STOPSIGNAL change only the configuration and add no layer.
+    explanation: Correct. Those lines show a size of 0B.
+  - id: b
+    text: Podman removed 12 layers to save disk space.
+    explanation: Podman does not remove layers of an image it stores.
+  - id: c
+    text: The lines with <missing> are layers that failed to download.
+    explanation: <missing> means the step has no image of its own in your store, not that a layer is missing.
+  correct_option: a
+  explanation: Only steps that change files, such as RUN, COPY and ADD, add a layer.
+- id: ats143-020-02-q05
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Read an image on a registry without pulling it.
+  source_readings:
+  - sections/section-020/module-20/course-020-inspect-without-pulling.md
+  prompt: You want the labels of `localhost:5000/tools/probe:2.1`, a plain HTTP registry, without adding the image to your store. Which command do you run?
+  options:
+  - id: a
+    text: podman pull localhost:5000/tools/probe:2.1
+    explanation: A pull copies the layers into your store, which the task does not allow.
+  - id: b
+    text: podman image inspect localhost:5000/tools/probe:2.1
+    explanation: podman image inspect reads only images that are already in your store.
+  - id: c
+    text: skopeo inspect --tls-verify=false docker://localhost:5000/tools/probe:2.1
+    explanation: Correct. Skopeo reads the manifest and configuration from the registry and stores nothing.
+  correct_option: c
+  explanation: skopeo inspect asks the registry directly; --tls-verify=false allows plain HTTP.
+- id: ats143-020-02-q06
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Pick a label with dots in its name from skopeo inspect output.
+  source_readings:
+  - sections/section-020/module-20/course-020-inspect-without-pulling.md
+  prompt: Which template prints the value of the label `io.astrona.owner` with `skopeo inspect --format`?
+  options:
+  - id: a
+    text: '{{.Labels.io.astrona.owner}}'
+    explanation: The dots read as deeper fields, so skopeo prints <no value>.
+  - id: b
+    text: '{{index .Labels "io.astrona.owner"}}'
+    explanation: Correct. index looks up the whole key in the Labels map.
+  - id: c
+    text: '{{.Labels}}'
+    explanation: This prints every label, not only the one you asked for.
+  correct_option: b
+  explanation: A map key with dots needs index in a Go template.
+- id: ats143-020-02-q07
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Read the raw manifest or image index of a registry image with skopeo inspect --raw.
+  source_readings:
+  - sections/section-020/module-20/course-020-inspect-without-pulling.md
+  prompt: For a multi-architecture image, what does `skopeo inspect --raw` print?
+  options:
+  - id: a
+    text: The image index, a list of manifests with the platform of each.
+    explanation: Correct. --raw prints the document exactly as the registry sends it.
+  - id: b
+    text: The layers of the image as a tar archive.
+    explanation: --raw prints the manifest or index, never the layers.
+  - id: c
+    text: The list of tags of the repository.
+    explanation: skopeo list-tags lists the tags.
+  correct_option: a
+  explanation: Plain skopeo inspect follows the index to the manifest for your machine; --raw shows the index itself.

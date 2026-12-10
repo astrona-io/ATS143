@@ -1,168 +1,152 @@
-# Knowledge check for module 40. Contract: scripts/ci/question-bank.schema.json.
+# Knowledge check for section 010 module 40. Contract: scripts/ci/question-bank.schema.json.
 # Keep question ids stable once published.
 schema_version: 1
 kind: question_bank
-id: ats143-010-04
+id: ats143-010-07
 course_id: ATS143
 status: alpha
 provenance: Original practice material written for this course; not official exam questions.
 scope:
   type: module
   id: section-010/module-40
-  title: Cleaning Up
+  title: Restart Policies And Resource Limits
 placement:
   position: after
   reading: sections/section-010/module-40/course-100-summary.md
 questions:
-- id: ats143-010-04-q01
+- id: ats143-010-07-q01
   type: single_choice
   difficulty: beginner
-  learning_objective: Read disk use with podman system df.
+  learning_objective: Choose a restart policy with --restart.
   source_readings:
-  - sections/section-010/module-40/course-010-disk-usage.md
-  prompt: Which command shows how much space images, containers and volumes use, and how much you can reclaim?
+  - sections/section-010/module-40/course-010-restart-policies.md
+  prompt: A batch job must be started again only when it fails, and at most three times. Which option do you add to `podman run`?
   options:
   - id: a
-    text: podman system df
-    explanation: Correct.
+    text: --restart on-failure:3
+    explanation: Correct. on-failure restarts only after a non-zero exit code, and :3 sets the most restarts.
   - id: b
-    text: podman info
-    explanation: podman info reports the host and store settings, not usage per type.
+    text: --restart always
+    explanation: always also restarts after exit code 0 and has no upper count.
   - id: c
-    text: podman images --size
-    explanation: No such summary exists; podman system df gives it.
+    text: --restart unless-stopped:3
+    explanation: Only on-failure takes a number of restarts.
+  - id: d
+    text: --restart no
+    explanation: no is the default and never restarts the container.
   correct_option: a
-  explanation: podman system df lists TOTAL, ACTIVE, SIZE and RECLAIMABLE per object type.
-- id: ats143-010-04-q02
+  explanation: on-failure reacts to a non-zero exit code; the number after the colon caps the restarts.
+- id: ats143-010-07-q02
   type: single_choice
   difficulty: beginner
-  learning_objective: Tell dangling and unused images apart.
+  learning_objective: Explain why podman stop does not trigger a restart.
   source_readings:
-  - sections/section-010/module-40/course-010-disk-usage.md
-  prompt: '`podman images` lists an image with `<none>` as name and tag. What is it?'
+  - sections/section-010/module-40/course-010-restart-policies.md
+  prompt: The container `beacon` has the policy `always`. You run `podman stop beacon`. What happens?
   options:
   - id: a
-    text: An image that failed to download.
-    explanation: A failed pull leaves no image.
+    text: Podman starts it again after a few seconds, because the policy is always.
+    explanation: A restart policy does not react to podman stop or podman kill.
   - id: b
-    text: A dangling image, left without a name when the name moved to a newer image.
-    explanation: Correct.
+    text: It stays stopped until you start it again.
+    explanation: Correct. Podman restarts a container only when its main program ends on its own.
   - id: c
-    text: An image that a running container uses.
-    explanation: An image in use can still have a name.
+    text: Podman removes the container.
+    explanation: Only --rm removes a container when it ends.
   correct_option: b
-  explanation: Rebuilding or pulling under an existing name moves the name to the new image.
-- id: ats143-010-04-q03
+  explanation: A policy must not fight a stop you made on purpose, so podman stop never triggers a restart.
+- id: ats143-010-07-q03
   type: single_choice
   difficulty: beginner
-  learning_objective: Free space with the prune commands.
+  learning_objective: Start containers with a restart policy after a boot with podman-restart.service.
   source_readings:
-  - sections/section-010/module-40/course-020-prune.md
-  prompt: What does `podman image prune` without options remove?
+  - sections/section-010/module-40/course-010-restart-policies.md
+  prompt: You run rootless containers with `--restart always`. What makes them start again after the machine boots?
   options:
   - id: a
-    text: Every image no container uses.
-    explanation: That is podman image prune -a.
+    text: Nothing more; the restart policy starts them at boot on its own.
+    explanation: conmon does not run after a shutdown, so nothing starts the containers without a unit.
   - id: b
-    text: Every image, also those in use.
-    explanation: Images in use are never pruned.
+    text: sudo systemctl enable podman-restart.service
+    explanation: With sudo, you enable the unit of root, which starts the containers of root, not your own.
   - id: c
-    text: Only dangling images.
-    explanation: Correct.
+    text: systemctl --user enable podman-restart.service, with lingering turned on for your user
+    explanation: Correct. The user unit starts your containers, and lingering starts your user session at boot.
   correct_option: c
-  explanation: 'The prompt says: This command removes all dangling images.'
-- id: ats143-010-04-q04
-  type: single_choice
-  difficulty: intermediate
-  learning_objective: Explain the effect of -a on a prune.
-  source_readings:
-  - sections/section-010/module-40/course-020-prune.md
-  prompt: You keep the base image `localhost/base:1.0` for later builds; no container uses it. Which command removes it?
-  options:
-  - id: a
-    text: podman image prune -a
-    explanation: Correct. -a removes every image without a container, named or not.
-  - id: b
-    text: podman image prune
-    explanation: Without -a, named images stay.
-  - id: c
-    text: podman container prune
-    explanation: This removes stopped containers only.
-  correct_option: a
-  explanation: -a widens the rule from dangling images to every unused image.
-- id: ats143-010-04-q05
+  explanation: podman-restart.service runs podman start --all --filter should-start-on-boot=true in your user session.
+- id: ats143-010-07-q04
   type: single_choice
   difficulty: beginner
-  learning_objective: Free space with the prune commands.
+  learning_objective: Limit memory with --memory and read the limit with podman inspect.
   source_readings:
-  - sections/section-010/module-40/course-020-prune.md
-  prompt: Which objects does `podman system prune` without options leave alone?
+  - sections/section-010/module-40/course-020-memory-and-cpu.md
+  prompt: You start `cargo` with `--memory 256m`. What does `podman inspect --format '{{.HostConfig.Memory}}' cargo` print?
   options:
   - id: a
-    text: Dangling images.
-    explanation: system prune removes dangling images.
+    text: 256m
+    explanation: inspect shows the limit as a number of bytes, not as the text you typed.
   - id: b
-    text: Volumes and named images.
-    explanation: Correct. --volumes and -a add them.
+    text: "268435456"
+    explanation: Correct. 256 MiB is 268435456 bytes.
   - id: c
-    text: Stopped containers.
-    explanation: system prune removes stopped containers.
+    text: "0"
+    explanation: 0 means no limit, which is the value for a container started without --memory.
   correct_option: b
-  explanation: system prune removes stopped containers, unused networks, dangling images and dangling build cache.
-- id: ats143-010-04-q06
-  type: single_choice
-  difficulty: intermediate
-  learning_objective: Free space with the prune commands.
-  source_readings:
-  - sections/section-010/module-40/course-020-prune.md
-  prompt: You want to remove one unused image, `docker.io/valkey/valkey:9.2.1-alpine`, and keep all other images. What do you run?
-  options:
-  - id: a
-    text: podman image prune -a
-    explanation: This removes every unused image.
-  - id: b
-    text: podman system prune
-    explanation: Without -a, a named image stays.
-  - id: c
-    text: podman rmi docker.io/valkey/valkey:9.2.1-alpine
-    explanation: Correct.
-  correct_option: c
-  explanation: podman rmi with the name removes only that image.
-- id: ats143-010-04-q07
+  explanation: .HostConfig.Memory holds the memory limit in bytes.
+- id: ats143-010-07-q05
   type: single_choice
   difficulty: beginner
-  learning_objective: Explain what podman system reset deletes.
+  learning_objective: Limit processor time with --cpus and read the limit.
   source_readings:
-  - sections/section-010/module-40/course-030-reset.md
-  prompt: What does `podman system reset` remove for your user?
+  - sections/section-010/module-40/course-020-memory-and-cpu.md
+  prompt: A container may use half of one processor. Which option sets this, and which field of `podman inspect` shows it?
   options:
   - id: a
-    text: Every container, pod, image, network, volume and the build cache, running or not.
-    explanation: Correct.
+    text: --cpus 0.5, shown as 500000000 in .HostConfig.NanoCpus
+    explanation: Correct. NanoCpus counts billionths of a processor.
   - id: b
-    text: Only stopped containers and dangling images.
-    explanation: That is roughly podman system prune.
+    text: --cpus 50, shown as 50 in .HostConfig.NanoCpus
+    explanation: --cpus takes a number of processors, not a percent.
   - id: c
-    text: Only the configuration files.
-    explanation: Configuration files such as registries.conf stay.
+    text: --memory 0.5, shown as 0.5 in .HostConfig.Memory
+    explanation: --memory limits memory, not processor time.
   correct_option: a
-  explanation: A reset puts Podman back to the state of a fresh install.
-- id: ats143-010-04-q08
+  explanation: --cpus sets the number of processors; inspect stores it in billionths.
+- id: ats143-010-07-q06
   type: single_choice
   difficulty: intermediate
-  learning_objective: Explain what podman system reset deletes.
+  learning_objective: Explain what happens when a container uses more memory than its limit.
   source_readings:
-  - sections/section-010/module-40/course-030-reset.md
-  prompt: Podman uses most of the disk, and a database runs in a container with a volume. What do you do first?
+  - sections/section-010/module-40/course-020-memory-and-cpu.md
+  prompt: A container with `--memory 32m` exits with code 137. How do you prove that the memory limit was the reason?
   options:
   - id: a
-    text: Run podman system prune --volumes -a -f.
-    explanation: That can remove volumes and images you still need, without asking.
+    text: Exit code 137 alone proves it.
+    explanation: podman kill also ends a container with SIGKILL and exit code 137.
   - id: b
-    text: Check podman system df and prune stopped containers and dangling images.
-    explanation: Correct.
+    text: Check that .State.OOMKilled is true in podman inspect.
+    explanation: Correct. The field is true only when the kernel's OOM killer ended the container.
   - id: c
-    text: Run podman system reset -f.
-    explanation: That deletes the running database and its volume.
+    text: Check that .RestartCount is greater than 0.
+    explanation: The restart count says nothing about why the container ended.
   correct_option: b
-  explanation: Prune without -a and --volumes keeps running work, named images and data.
+  explanation: 137 means SIGKILL; .State.OOMKilled says whether the OOM killer sent it.
+- id: ats143-010-07-q07
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Change the limits of a running container with podman update.
+  source_readings:
+  - sections/section-010/module-40/course-020-memory-and-cpu.md
+  prompt: The running container `probe` needs a memory limit of 128 MiB. You must not create the container again. Which command do you run?
+  options:
+  - id: a
+    text: podman update --memory 128m probe
+    explanation: Correct. podman update writes the new limit into the cgroup of the running container.
+  - id: b
+    text: podman restart --memory 128m probe
+    explanation: podman restart has no --memory option and does not change limits.
+  - id: c
+    text: podman run --memory 128m probe
+    explanation: podman run creates a new container from an image named probe.
+  correct_option: a
+  explanation: podman update changes memory, CPU and restart settings of an existing container.

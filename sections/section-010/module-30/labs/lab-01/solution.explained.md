@@ -1,24 +1,24 @@
 ---
 title: Why it works
 order: 20
-summary: How podman compose names the project, why the socket must be enabled in the user session, and where bash reads aliases from.
+summary: How Podman builds the environment from the env file and -e, and how the entrypoint and the command of each container come together.
 ---
-# Run A Compose Project And The Docker API With Podman — Why It Works
+# Set Environment Variables And Override An Entrypoint — Why It Works
 
-This page explains what each step changes and what the checks look at.
+This page explains what each command changes and what the checks read back.
 
-## The Compose project
+## The env file and the -e option
 
-`podman compose` hands `compose.yaml` to the provider `podman-compose`. The provider names the project after the folder that holds the file, so running it in `~/shop-143` gives the project `shop-143`; `-p shop-143` from another folder does the same. It creates a network for the project and one container per service, and labels each container with `com.docker.compose.project` and `com.docker.compose.service`.
+`--env-file` makes Podman read `~/cargo-143/app.env` line by line. It skips the line that starts with `#` and adds `CARGO_MODE=bulk`, `CARGO_LIMIT=40` and `GREETING=hello world` to the container. Podman then applies every `-e` option, so `-e CARGO_LIMIT=80` replaces the value `40`. The order is fixed: the image first, then the env files, then `-e`. The order of the options on the command line does not change it.
 
-The check lists your containers with the project label, requires both services to be running, and fetches the page on port 8143, which the file publishes for `web`.
+Podman saves the final list in the container configuration when it creates the container. The check `cargo-env` reads that list with `podman inspect` and also runs `printenv CARGO_LIMIT` inside the running container. The words `sleep 3600` replace the command `sh` of busybox, so the container keeps running for an hour.
 
-## The socket in the user session
+## The quiet nginx entrypoint
 
-`podman.socket` is a systemd unit that holds the socket file and starts `podman system service` when a client connects. `systemctl --user` manages the units of your own session, so the socket is created at `/run/user/<uid>/podman/podman.sock` and serves your rootless store. `enable` makes systemd start it at every login, which covers "after every restart", and `--now` starts it at once. With `sudo systemctl`, you would turn on the root socket at `/run/podman/podman.sock` instead.
+The nginx image has the entrypoint `/docker-entrypoint.sh` and the command `nginx -g "daemon off;"`. Without words after the image name, Podman runs the script with the command as its arguments. The script runs its setup scripts, then replaces itself with nginx. It prints a line for each step, unless `NGINX_ENTRYPOINT_QUIET_LOGS` has a value. With `-e NGINX_ENTRYPOINT_QUIET_LOGS=1`, the script still does every step but prints nothing, so conmon, the Podman process that saves the output of the container, saves only the nginx lines.
 
-The check asks systemd whether the unit is enabled and active for `student`, and sends `GET /_ping` through the socket file.
+The check `beacon-quiet` reads the entrypoint and the command from `podman inspect` to make sure they are still the ones of the image. It then reads `podman logs` and asks nginx for its start page on port 8343.
 
-## The alias
+## The new entrypoint
 
-bash reads `~/.bashrc` when it starts an interactive shell, so an alias there exists in every new terminal. `source ~/.bashrc` loads it into the shell you already have. The check reads `~/.bashrc` and looks for the line `alias docker=podman`, with or without quotes around `podman`.
+`--entrypoint /bin/echo` replaces the entrypoint of busybox and clears its command. The words `probe ready` after the image name become the new command, so the container runs `/bin/echo probe ready`. `echo` prints the two words and exits with code 0, and the container stops. Because the run has no `--rm`, Podman keeps the stopped container, and the check `probe-entrypoint` reads its entrypoint, command, exit code and log.

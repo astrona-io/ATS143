@@ -45,18 +45,18 @@ testing:
     source: vm/wait-solved.sh
 validation:
   scripts:
-  - name: compose-up
-    description: The Compose project shop-143 runs its services web and cache, started with podman compose
+  - name: cargo-env
+    description: Container cargo-143 runs busybox:1.37.0 with sleep 3600, the variables of ~/cargo-143/app.env and CARGO_LIMIT=80
     type: file
-    source: vm/validate-compose-up.sh
+    source: vm/validate-cargo-env.sh
     points: 4
-  - name: api-socket
-    description: podman.socket is enabled and active for student and answers OK on /_ping
+  - name: beacon-quiet
+    description: Container beacon-143 runs nginx:1.30.8-alpine on host port 8343 with its image entrypoint and NGINX_ENTRYPOINT_QUIET_LOGS set, and its log has no entrypoint lines
     type: file
-    source: vm/validate-api-socket.sh
+    source: vm/validate-beacon-quiet.sh
     points: 3
-  - name: docker-alias
-    description: ~/.bashrc defines the alias docker=podman
+  - name: probe-entrypoint
+    description: Container probe-143 ran busybox:1.37.0 with the entrypoint /bin/echo and the arguments probe ready, and exited with code 0
     type: file
-    source: vm/validate-docker-alias.sh
+    source: vm/validate-probe-entrypoint.sh
     points: 3
