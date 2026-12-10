@@ -261,9 +261,10 @@ as_student systemctl --user disable podman-restart.service >/dev/null 2>&1 || tr
 as_student podman run -d --name probe-143 "${IMAGE_BUSYBOX%@*}" sleep 86400 >/dev/null
 # The grader checks that the learner updated this container and did not
 # create a new probe-143.
-mkdir -p /var/lib/astrona-lab
-as_student podman inspect --format '{{.Id}}' probe-143 > /var/lib/astrona-lab/probe-143.id
-chmod 0644 /var/lib/astrona-lab/probe-143.id
+# The bootstrap runs as the VM administrator user, so root writes the file.
+sudo mkdir -p /var/lib/astrona-lab
+as_student podman inspect --format '{{.Id}}' probe-143 | sudo tee /var/lib/astrona-lab/probe-143.id >/dev/null
+sudo chmod 0644 /var/lib/astrona-lab/probe-143.id
 ASTRONA_LAB_FILE
 write_file 0755 solution/apply.sh <<'ASTRONA_LAB_FILE'
 #!/usr/bin/env bash
