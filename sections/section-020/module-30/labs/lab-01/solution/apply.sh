@@ -11,6 +11,6 @@ fi
 source "$(dirname "$0")/../bootstrap/helpers.sh"
 as_student mkdir -p /home/student/.config/containers/certs.d/localhost:5443
 as_student cp /home/student/registry-143/ca.crt /home/student/.config/containers/certs.d/localhost:5443/ca.crt
-as_student podman login -u pilot --password-stdin localhost:5443 < /home/student/registry-143/password.txt >/dev/null
+sudo cat /home/student/registry-143/password.txt | as_student podman login -u pilot --password-stdin localhost:5443 >/dev/null
 as_student podman tag docker.io/library/busybox:1.37.0 localhost:5443/tools/busybox-143:1.37.0
 as_student podman push -q localhost:5443/tools/busybox-143:1.37.0
