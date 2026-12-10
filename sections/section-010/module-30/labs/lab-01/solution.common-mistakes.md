@@ -3,36 +3,30 @@ title: Common mistakes
 order: 30
 summary: The mistakes the checks reject, with the symptom and the fix for each.
 ---
-# Run A Compose Project And The Docker API With Podman — Common Mistakes
+# Set Environment Variables And Override An Entrypoint — Common Mistakes
 
 These are the mistakes that make a check fail, with what you see and how to fix it.
 
-## The wrong project name
+## Changing the env file
 
-Symptom: `compose-up` fails with "No containers of the Compose project shop-143 exist", although containers run.
+Symptom: `cargo-env` may pass, but the task says not to change the file. Fix: leave `CARGO_LIMIT=40` in the file and give `-e CARGO_LIMIT=80` on the command line. A variable from `-e` always replaces the same name from an env file.
 
-You ran `podman compose` from another folder with `-f`, so the project got another name. Run `podman compose down` there, then `cd ~/shop-143` and `podman compose up -d`.
+## Options after the image name
 
-## Starting in the foreground
+Symptom: `podman run` fails with an error such as ``executable file `--env-file` not found in $PATH``, or the container runs the wrong program. Fix: put `--env-file`, `-e`, `-p` and `--entrypoint` before the image name. Everything after the image name becomes the command.
 
-Symptom: your terminal fills with log lines from both services; after Ctrl+C, `compose-up` fails.
+## No command for cargo-143
 
-Without `-d`, Compose stays attached and Ctrl+C stops the services. Run `podman compose up -d`.
+Symptom: `cargo-env` fails with "Container cargo-143 must be running". Without `sleep 3600`, busybox runs `sh`, which exits at once in the background. Fix: remove the container with `podman rm cargo-143` and run it again with `sleep 3600` after the image name.
 
-## Turning on the root socket
+## An empty variable for beacon-143
 
-Symptom: `api-socket` fails with "must be enabled for student".
+Symptom: `beacon-quiet` fails with "The log of beacon-143 still has lines from /docker-entrypoint.sh". `-e NGINX_ENTRYPOINT_QUIET_LOGS` without `=1` copies the variable from your shell, and your shell does not have it. Fix: run `podman rm -f beacon-143` and start it again with `-e NGINX_ENTRYPOINT_QUIET_LOGS=1`.
 
-`sudo systemctl enable --now podman.socket` turns on the root socket. Run `systemctl --user enable --now podman.socket` as `student`.
+## A command for beacon-143
 
-## Starting without enabling
+Symptom: `beacon-quiet` fails with "beacon-143 must keep the command of the image", or the container stops at once. Words after the nginx image name replace `nginx -g "daemon off;"`. Fix: run `podman rm -f beacon-143` and start it again with nothing after the image name.
 
-Symptom: `api-socket` fails with "must be enabled", although `curl` answers `OK`.
+## --rm or the wrong arguments for probe-143
 
-`systemctl --user start podman.socket` lasts until the next restart. Run `systemctl --user enable podman.socket` as well.
-
-## The alias typed at the prompt only
-
-Symptom: `docker ps` works, but `docker-alias` fails.
-
-An alias typed at the prompt is gone in the next shell. Add the line `alias docker=podman` to `~/.bashrc`. Spaces around `=` break the alias.
+Symptom: `probe-entrypoint` fails with "Missing container probe-143" after a run with `--rm`. A run with `--entrypoint '/bin/echo probe ready'` fails with ``executable file `/bin/echo probe ready` not found``, because Podman looks for one program with that whole name, and the check fails with "probe-143 must use the entrypoint /bin/echo". Fix: run `podman rm probe-143` if it exists, then run it again without `--rm`, with `--entrypoint /bin/echo` before the image name and `probe ready` after it.

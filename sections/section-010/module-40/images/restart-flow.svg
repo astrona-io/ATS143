@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 390" width="780" height="390" role="img" aria-labelledby="title desc">
+  <title id="title">What happens when the main program of a container ends</title>
+  <desc id="desc">The main program of the container beacon ends. conmon notices it and runs Podman, which records the exit code. If the user ended the container with podman stop or podman kill, the container stays stopped. If the program ended on its own, Podman reads the restart policy: with no, it stays exited; with always, unless-stopped, or on-failure and a non-zero exit code, Podman starts the container again and adds one to RestartCount.</desc>
+  <style>
+    .box { fill: #f4f5f7; stroke: #5b6472; }
+    .ask { fill: #fff7e0; stroke: #b7791f; }
+    .ok { fill: #e3f5e8; stroke: #2f855a; }
+    .drop { fill: #fde8e8; stroke: #c53030; }
+    .blue { fill: #e6f0fb; stroke: #2b6cb0; }
+    .box, .ask, .ok, .drop, .blue { stroke-width: 1.5; }
+    .frame { fill: none; stroke: #9aa5b4; stroke-width: 1.5; stroke-dasharray: 5 4; }
+    text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 14px; fill: #1f2933; }
+    .code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; }
+    .label { font-size: 13px; font-weight: 600; fill: #7b8494; }
+    .small { font-size: 12px; fill: #52606d; }
+    .strong { font-weight: 600; }
+    .line { fill: none; stroke: #7b8494; stroke-width: 1.5; }
+    .okline { fill: none; stroke: #2f855a; stroke-width: 1.75; }
+    .dashed { fill: none; stroke: #c53030; stroke-width: 1.5; stroke-dasharray: 6 5; }
+  </style>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path fill="#7b8494" d="M0 0 L10 5 L0 10 z"/></marker>
+    <marker id="arrowok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path fill="#2f855a" d="M0 0 L10 5 L0 10 z"/></marker>
+    <marker id="arrowbad" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path fill="#c53030" d="M0 0 L10 5 L0 10 z"/></marker>
+  </defs>
+  <rect class="box" x="280" y="15" width="220" height="56" rx="8"/><text x="390" y="39" text-anchor="middle" class="strong">main program ends</text><text x="390" y="59" text-anchor="middle" class="small">container beacon</text>
+  <path class="line" d="M390 71 V100" marker-end="url(#arrow)"/>
+  <rect class="blue" x="280" y="102" width="220" height="56" rx="8"/><text x="390" y="126" text-anchor="middle" class="code strong">conmon</text><text x="390" y="146" text-anchor="middle" class="small">records the exit code</text>
+  <path class="dashed" d="M280 130 H140 V200" marker-end="url(#arrowbad)"/>
+  <text x="210" y="122" text-anchor="middle" class="code small">podman stop</text>
+  <rect class="drop" x="20" y="202" width="240" height="56" rx="8"/><text x="140" y="226" text-anchor="middle" class="strong">stays stopped</text><text x="140" y="246" text-anchor="middle" class="small">policy is not used</text>
+  <path class="line" d="M500 130 H600 V200" marker-end="url(#arrow)"/>
+  <text x="560" y="122" text-anchor="middle" class="small">ended on its own</text>
+  <rect class="ask" x="470" y="202" width="260" height="56" rx="8"/><text x="600" y="226" text-anchor="middle" class="strong">Podman reads the policy</text><text x="600" y="246" text-anchor="middle" class="code small">--restart</text>
+  <path class="line" d="M530 258 L420 318" marker-end="url(#arrow)"/>
+  <text x="455" y="282" text-anchor="middle" class="code small">no</text>
+  <rect class="box" x="290" y="320" width="200" height="56" rx="8"/><text x="390" y="344" text-anchor="middle" class="strong">stays exited</text><text x="390" y="364" text-anchor="middle" class="small">until podman start</text>
+  <path class="okline" d="M650 258 V318" marker-end="url(#arrowok)"/>
+  <text x="660" y="282" class="code small">always</text>
+  <text x="660" y="298" class="code small">on-failure</text>
+  <rect class="ok" x="530" y="320" width="230" height="56" rx="8"/><text x="645" y="344" text-anchor="middle" class="strong">starts again</text><text x="645" y="364" text-anchor="middle" class="code small">RestartCount +1</text>
+</svg>

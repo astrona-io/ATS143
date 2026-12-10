@@ -1,22 +1,26 @@
 ---
 title: Why it works
 order: 20
-summary: Why a push needs a name on the target registry, how the check proves the pushed image is the source image, and why rmi by name keeps the originals.
+summary: How podman cp, podman logs with grep and podman exec -u each produce the result the checks look for.
 ---
-# Push Images From Two Registries To The Lab Registry — Why It Works
+# Copy Files, Filter Logs And Exec As Another User — Why It Works
 
-This page explains what each command does and how the checks read the result back.
+This page explains what each command changes and what the checks read back.
 
-## A name picks the registry
+## Copying into the container
 
-`podman push` has no option for the target registry: it reads the registry from the image name. `podman tag` adds the name `localhost:5000/apps/hello-143:1.0` to the hello image, so the push goes to `localhost:5000`, into the repository `apps/hello-143` with the tag `1.0`. The tag command copies nothing; the old and the new name share one image ID.
+`podman cp` writes the file straight into the file system of `beacon-143`. A path with `beacon-143:` in front is inside the container, a path without it is on the host. Podman makes the copied file belong to the main user of the container, so nginx can read it and serves it at once, without a restart.
 
-The lab registry uses plain HTTP. The drop-in file `/etc/containers/registries.conf.d/50-lab-registry.conf` marks `localhost:5000` as `insecure = true`, so `podman push` needs no `--tls-verify=false`.
+The check reads the page inside the container, fetches `http://localhost:8243/status.html` and compares both with `~/beacon-143/status.html` on the host.
 
-## How the check knows it is the right image
+## Copying out of the container
 
-A registry stores a manifest for each tag. The manifest names the config of the image by its digest, and that digest is the image ID that Podman shows. The check reads the manifest of each new tag from the registry and compares its config digest with the ID of `quay.io/podman/hello:latest` or `docker.io/library/busybox:1.37.0` in your store. Pushing another image under the right name fails the check.
+The same command with source and destination swapped reads the file from the container and writes a normal file of `student` on the host. The nginx image edits `default.conf` when the container starts, so the check compares your copy with the file in the running container, not with the file in the image.
 
-## Removing a name keeps the image
+## Filtering the log
 
-`podman rmi` with a name removes that name only. Each image still has its original name, so Podman prints `Untagged:` and keeps the image. With an image ID, `podman rmi` would remove every name of the image, including the original one. The registry keeps its copy either way.
+conmon, the monitor program next to each container, passed every line that `probe-143` wrote to the log driver, which stores them. `podman logs` reads them back, and `grep ERROR` keeps only the lines with that word. `2>&1` makes sure lines from standard error reach `grep` too. The check reads the log again and compares its `ERROR` lines with your file, line by line.
+
+## Running as another user
+
+`podman exec` runs its command as the user the image names, `root` for nginx. `-u nginx` runs `touch` as `nginx` instead, so the new file belongs to `nginx`. The check runs `stat` inside the container and reads the owner name.

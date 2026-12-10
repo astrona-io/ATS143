@@ -1,0 +1,171 @@
+# Knowledge check for section 030 module 10. Contract: scripts/ci/question-bank.schema.json.
+# Keep question ids stable once published.
+schema_version: 1
+kind: question_bank
+id: ats143-010-03
+course_id: ATS143
+status: alpha
+provenance: Original practice material written for this course; not official exam questions.
+scope:
+  type: module
+  id: section-030/module-10
+  title: Coming From Docker
+placement:
+  position: after
+  reading: sections/section-030/module-10/course-100-summary.md
+questions:
+- id: ats143-010-03-q01
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Let docker commands run Podman.
+  source_readings:
+  - sections/section-030/module-10/course-010-docker-habits.md
+  prompt: You want `docker` to run Podman in every new interactive shell of your user. What do you do?
+  options:
+  - id: a
+    text: Add alias docker=podman to ~/.bashrc.
+    explanation: Correct. bash reads ~/.bashrc for every interactive shell.
+  - id: b
+    text: Type alias docker=podman once at the prompt.
+    explanation: That alias is gone in the next shell.
+  - id: c
+    text: Run sudo systemctl enable docker.
+    explanation: There is no Docker service, and Podman needs none.
+  correct_option: a
+  explanation: An alias in ~/.bashrc is defined again in each new interactive shell.
+- id: ats143-010-03-q02
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Let docker commands run Podman.
+  source_readings:
+  - sections/section-030/module-10/course-010-docker-habits.md
+  prompt: A shell script calls `docker run`. Why does `alias docker=podman` in your ~/.bashrc not help?
+  options:
+  - id: a
+    text: Podman does not accept Docker options.
+    explanation: Podman accepts the same options for everyday commands.
+  - id: b
+    text: Scripts run in a non-interactive shell, which does not use your aliases.
+    explanation: Correct. The podman-docker package gives scripts a docker command.
+  - id: c
+    text: Aliases work only for root.
+    explanation: Aliases work for every user, in interactive shells.
+  correct_option: b
+  explanation: The podman-docker package installs /usr/bin/docker, which calls Podman for every user and script.
+- id: ats143-010-03-q03
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Name the differences when switching from Docker.
+  source_readings:
+  - sections/section-030/module-10/course-010-docker-habits.md
+  prompt: A rootless Podman container fails to publish `-p 80:80`, though it worked with Docker. Why?
+  options:
+  - id: a
+    text: Podman cannot publish ports.
+    explanation: Podman publishes ports with the same -p option.
+  - id: b
+    text: Port 80 is reserved for pods.
+    explanation: Pods do not reserve host ports.
+  - id: c
+    text: A normal user cannot bind host ports below 1024.
+    explanation: Correct. Use a port such as 8080.
+  correct_option: c
+  explanation: Ports below 1024 need root rights on the host.
+- id: ats143-010-03-q04
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Run a Compose file with podman compose.
+  source_readings:
+  - sections/section-030/module-10/course-020-compose.md
+  prompt: What does `podman compose` do with a Compose file?
+  options:
+  - id: a
+    text: It hands the file to a compose provider such as podman-compose or docker-compose.
+    explanation: Correct.
+  - id: b
+    text: It converts the file into a Kubernetes cluster.
+    explanation: Compose services run as ordinary Podman containers.
+  - id: c
+    text: It sends the file to the Docker daemon.
+    explanation: There is no Docker daemon on the machine.
+  correct_option: a
+  explanation: podman compose is a thin wrapper that runs an external provider.
+- id: ats143-010-03-q05
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Run a Compose file with podman compose.
+  source_readings:
+  - sections/section-030/module-10/course-020-compose.md
+  prompt: Which command starts every service of `compose.yaml` in the background?
+  options:
+  - id: a
+    text: podman compose run
+    explanation: run starts one service for a single command.
+  - id: b
+    text: podman compose up -d
+    explanation: Correct.
+  - id: c
+    text: podman compose start
+    explanation: start starts existing containers; it does not create them.
+  correct_option: b
+  explanation: up creates and starts the services; -d detaches.
+- id: ats143-010-03-q06
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Turn on the rootless API socket.
+  source_readings:
+  - sections/section-030/module-10/course-030-api-socket.md
+  prompt: Which command turns on the Docker-compatible API socket for your own user, now and after a restart?
+  options:
+  - id: a
+    text: sudo systemctl enable --now podman.socket
+    explanation: This turns on the root socket, which serves root's store.
+  - id: b
+    text: podman system service --now
+    explanation: There is no such option; the socket unit is the usual way.
+  - id: c
+    text: systemctl --user enable --now podman.socket
+    explanation: Correct.
+  correct_option: c
+  explanation: enable starts the socket at every login; --now starts it at once.
+- id: ats143-010-03-q07
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Point Docker tools at the socket.
+  source_readings:
+  - sections/section-030/module-10/course-030-api-socket.md
+  prompt: A Docker tool should use your rootless Podman. What do you set?
+  options:
+  - id: a
+    text: DOCKER_HOST=unix://$XDG_RUNTIME_DIR/podman/podman.sock
+    explanation: Correct.
+  - id: b
+    text: DOCKER_HOST=unix:///run/podman/podman.sock
+    explanation: That is the root socket, which serves root's store.
+  - id: c
+    text: PODMAN_HOST=docker
+    explanation: No such setting exists.
+  correct_option: a
+  explanation: Docker tools read DOCKER_HOST; the user socket lives in $XDG_RUNTIME_DIR/podman.
+- id: ats143-010-03-q08
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Choose the compose provider that podman compose runs.
+  source_readings:
+  - sections/section-030/module-10/course-040-compose-providers.md
+  prompt: Both docker-compose and podman-compose are installed, and nothing is configured. You want podman compose to run podman-compose for your user from now on. What do you do?
+  options:
+  - id: a
+    text: Nothing; podman-compose always runs first.
+    explanation: The built-in list holds docker-compose first, so docker-compose runs.
+  - id: b
+    text: Set compose_providers = ["podman-compose"] in the [engine] table of ~/.config/containers/containers.conf.
+    explanation: Correct.
+  - id: c
+    text: Start podman.socket with systemctl --user.
+    explanation: The socket serves the API; it does not choose the provider.
+  - id: d
+    text: Set DOCKER_HOST to the Podman socket.
+    explanation: DOCKER_HOST tells docker-compose where the API is; it does not choose the provider.
+  correct_option: b
+  explanation: Podman runs the first program of compose_providers it finds; PODMAN_COMPOSE_PROVIDER does the same for one shell.

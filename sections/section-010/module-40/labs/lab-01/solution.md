@@ -1,52 +1,81 @@
 ---
 title: Terminal walkthrough
 order: 10
-summary: Remove stopped containers with podman container prune, dangling images with podman image prune, and the valkey image with podman rmi.
+summary: Run beacon-143 with the policy always, enable podman-restart.service, run cargo-143 with memory and CPU limits and lower the memory limit of probe-143 with podman update.
 ---
-# Free Disk Space Without Losing Work — Solution
+# Keep Containers Running And Limit Their Resources — Solution
 
-You solve this lab with two prune commands without `-a` and one `podman rmi`. Keep `astrona submit --watch` running in a second terminal: it grades the lab again and again while you work and records nothing. Each check below turns green as you finish its task.
+You solve this lab with `podman run`, `systemctl --user` and `podman update`. Keep `astrona submit --watch` running in a second terminal: it grades the lab again and again while you work and records nothing. Each check below turns green as you finish its task.
 
 ## Step 1: look at the starting state
 
+List every container, read the memory limit of `probe-143` and the state of the restart unit:
+
 ```sh
-podman system df
 podman ps -a
-podman images
+podman inspect --format '{{.HostConfig.Memory}}' probe-143
+systemctl --user is-enabled podman-restart.service
 ```
 
-`podman ps -a` lists `svc-143` as `Up` and the two `scratch-143` containers as `Exited`. `podman images` lists two images with `<none>` as name and tag, next to `localhost/app-143`, `localhost/keep-143`, busybox, nginx and valkey. Every check fails at this point.
+`probe-143` runs, and its memory limit is `0`, which means no limit. The unit prints `disabled`. Every check fails at this point.
 
-## Step 2: remove the stopped containers (check `stopped-removed`)
+## Step 2: run beacon-143 with a restart policy (check `beacon-always`)
+
+Start nginx in the background with the policy `always` and the published port:
 
 ```sh
-podman container prune
+podman run -d --name beacon-143 --restart always -p 8343:80 docker.io/library/nginx:1.30.8-alpine
+podman inspect --format '{{.HostConfig.RestartPolicy.Name}}' beacon-143
 ```
 
-Answer `y`. Podman prints the IDs of the two removed containers. `podman ps -a` now lists only `svc-143`. The check `stopped-removed` passes.
+```text
+always
+```
 
-## Step 3: remove the dangling images (check `dangling-removed`)
+## Step 3: start the containers after a boot (check `restart-on-boot`)
+
+Enable the user unit that starts containers with a restart policy at boot. Run it as `student`, without `sudo`:
 
 ```sh
-podman image prune
+systemctl --user enable podman-restart.service
+systemctl --user is-enabled podman-restart.service
 ```
 
-The question says `This command removes all dangling images.` Answer `y`. `podman images --filter dangling=true` now lists nothing, and every named image is still there. The check `dangling-removed` passes.
+```text
+enabled
+```
 
-## Step 4: remove the valkey image (check `unused-removed`)
+Lingering is already on for `student`, so systemd starts the user session, and with it the unit, at boot.
 
-Remove this one image by its name, not with `-a`:
+## Step 4: run cargo-143 with limits (check `cargo-limits`)
+
+Start valkey with a memory limit of 256 MiB and half a processor, then read both limits:
 
 ```sh
-podman rmi docker.io/valkey/valkey:9.2.1-alpine
-podman system df
+podman run -d --name cargo-143 --memory 256m --cpus 0.5 docker.io/valkey/valkey:9.2.1-alpine
+podman inspect --format '{{.HostConfig.Memory}} {{.HostConfig.NanoCpus}}' cargo-143
 ```
 
-The check `unused-removed` passes, and `podman system df` shows less reclaimable space.
+```text
+268435456 500000000
+```
 
-## Step 5: submit
+## Step 5: lower the memory limit of probe-143 (check `probe-memory`)
 
-When `astrona submit --watch` shows every check passing, stop it and run `astrona submit`. This grades the lab for real, ends the attempt and removes the lab.
+Change the limit of the running container without creating it again:
+
+```sh
+podman update --memory 128m probe-143
+podman inspect --format '{{.HostConfig.Memory}}' probe-143
+```
+
+```text
+134217728
+```
+
+## Step 6: submit
+
+Every check is green in the second terminal now. Submit the lab:
 
 ```sh
 astrona submit --watch

@@ -1,0 +1,149 @@
+# Knowledge check for section 020 module 30. Contract: scripts/ci/question-bank.schema.json.
+# Keep question ids stable once published.
+schema_version: 1
+kind: question_bank
+id: ats143-020-03
+course_id: ATS143
+status: alpha
+provenance: Original practice material written for this course; not official exam questions.
+scope:
+  type: module
+  id: section-020/module-30
+  title: Private Registries
+placement:
+  position: after
+  reading: sections/section-020/module-30/course-100-summary.md
+questions:
+- id: ats143-020-03-q01
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Log in to a registry without showing the password.
+  source_readings:
+  - sections/section-020/module-30/course-010-log-in-and-credentials.md
+  prompt: Which command logs in as `pilot` without putting the password in the shell history?
+  options:
+  - id: a
+    text: podman login -u pilot --password-stdin localhost:5443 < password.txt
+    explanation: Correct. The password comes from standard input, not from the command line.
+  - id: b
+    text: podman login -u pilot -p orbit-143-pass localhost:5443
+    explanation: The password is part of the command, so it shows in the shell history and the process list.
+  - id: c
+    text: podman login --get-login localhost:5443
+    explanation: This only prints the user that is already logged in.
+  correct_option: a
+  explanation: --password-stdin reads the password from standard input, so it stays out of the command line.
+- id: ats143-020-03-q02
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Find the default auth file of a rootless user.
+  source_readings:
+  - sections/section-020/module-30/course-010-log-in-and-credentials.md
+  prompt: Where does rootless Podman on Linux store a login by default?
+  options:
+  - id: a
+    text: /etc/containers/auth.json
+    explanation: Podman does not use this file for rootless logins.
+  - id: b
+    text: $XDG_RUNTIME_DIR/containers/auth.json
+    explanation: Correct. This folder lives in memory, so the login is gone after a restart.
+  - id: c
+    text: ~/.config/containers/certs.d/auth.json
+    explanation: certs.d holds certificates, not logins.
+  correct_option: b
+  explanation: Rootless Podman on Linux keeps logins in $XDG_RUNTIME_DIR/containers/auth.json by default.
+- id: ats143-020-03-q03
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Explain why the auth file must stay private.
+  source_readings:
+  - sections/section-020/module-30/course-010-log-in-and-credentials.md
+  prompt: Why must you never copy `auth.json` into an image or a Git repository?
+  options:
+  - id: a
+    text: The auth value is base64 of user:password, which anyone can decode.
+    explanation: Correct. Base64 is an encoding, not encryption.
+  - id: b
+    text: The file holds the private key of the registry.
+    explanation: The file holds your login, not the key of the registry.
+  - id: c
+    text: Podman refuses to read an auth file that was ever committed.
+    explanation: Podman has no such check; the risk is the readable password.
+  correct_option: a
+  explanation: The auth value is base64 of user:password, so the file is as secret as the password.
+- id: ats143-020-03-q04
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Choose another auth file for a command.
+  source_readings:
+  - sections/section-020/module-30/course-010-log-in-and-credentials.md
+  prompt: A script must use the logins in `/srv/ci/auth.json` for every Podman command it runs. What is the simplest way?
+  options:
+  - id: a
+    text: Set REGISTRY_AUTH_FILE=/srv/ci/auth.json in the environment of the script.
+    explanation: Correct. Podman reads the auth file path from this variable.
+  - id: b
+    text: Copy the file to ~/.config/containers/certs.d.
+    explanation: certs.d is for certificates; Podman does not read logins there.
+  - id: c
+    text: Run podman logout --all first.
+    explanation: This removes logins; it does not choose another file.
+  correct_option: a
+  explanation: REGISTRY_AUTH_FILE sets the auth file for every Podman command that sees the variable.
+- id: ats143-020-03-q05
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Explain the unknown authority error.
+  source_readings:
+  - sections/section-020/module-30/course-020-tls-and-certificates.md
+  prompt: 'A login fails with `x509: certificate signed by unknown authority`. What does it mean?'
+  options:
+  - id: a
+    text: The user name or password is wrong.
+    explanation: A wrong password gives an authentication error, after TLS works.
+  - id: b
+    text: No certificate authority that Podman trusts signed the registry certificate.
+    explanation: Correct. Podman cannot tell the real registry from another server.
+  - id: c
+    text: The registry does not support HTTPS.
+    explanation: The registry did send a certificate; Podman only could not verify it.
+  correct_option: b
+  explanation: Unknown authority means the registry certificate could not be verified against a trusted certificate authority.
+- id: ats143-020-03-q06
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Trust a private certificate authority for one registry.
+  source_readings:
+  - sections/section-020/module-30/course-020-tls-and-certificates.md
+  prompt: The images are named `registry.example.com:8443/team/app:1.0`. Where does `student` put the CA file so that rootless Podman trusts this registry?
+  options:
+  - id: a
+    text: ~/.config/containers/certs.d/registry.example.com/ca.crt
+    explanation: The folder name must include the port, 8443.
+  - id: b
+    text: ~/.config/containers/certs.d/registry.example.com:8443/ca.pem
+    explanation: Podman reads a certificate authority only from a file ending in .crt.
+  - id: c
+    text: ~/.config/containers/certs.d/registry.example.com:8443/ca.crt
+    explanation: Correct. The folder name matches the registry with its port, and the file ends in .crt.
+  correct_option: c
+  explanation: The certs.d folder name is the registry with its port, and a certificate authority file ends in .crt.
+- id: ats143-020-03-q07
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Explain why skipping TLS verification is only for test registries.
+  source_readings:
+  - sections/section-020/module-30/course-020-tls-and-certificates.md
+  prompt: Why should you trust the CA instead of using `--tls-verify=false` for a company registry?
+  options:
+  - id: a
+    text: --tls-verify=false makes pushes slower.
+    explanation: Speed is not the problem; the missing check is.
+  - id: b
+    text: --tls-verify=false only works for root.
+    explanation: Rootless Podman accepts the flag too.
+  - id: c
+    text: Without the check, Podman sends your password to any server that answers on that address.
+    explanation: Correct. Trusting the CA keeps the check that the server is the real registry.
+  correct_option: c
+  explanation: Trust the private certificate authority and keep TLS verification on; skip it only for test registries.

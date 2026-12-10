@@ -45,18 +45,23 @@ testing:
     source: vm/wait-solved.sh
 validation:
   scripts:
-  - name: pushed-hello
-    description: localhost:5000/apps/hello-143:1.0 holds quay.io/podman/hello:latest
+  - name: status-page
+    description: http://localhost:8243/status.html serves ~/beacon-143/status.html, copied into beacon-143
     type: file
-    source: vm/validate-pushed-hello.sh
-    points: 4
-  - name: pushed-busybox
-    description: localhost:5000/tools/busybox-143:1.37.0 holds docker.io/library/busybox:1.37.0
-    type: file
-    source: vm/validate-pushed-busybox.sh
+    source: vm/validate-status-page.sh
     points: 3
-  - name: local-tags-removed
-    description: The two localhost:5000 names are removed from student's store and the source images are kept
+  - name: default-conf
+    description: ~/beacon-143/default.conf matches /etc/nginx/conf.d/default.conf inside beacon-143
     type: file
-    source: vm/validate-local-tags-removed.sh
+    source: vm/validate-default-conf.sh
+    points: 2
+  - name: error-lines
+    description: ~/probe-143/errors.log holds exactly the ERROR lines of the probe-143 logs
+    type: file
+    source: vm/validate-error-lines.sh
     points: 3
+  - name: handover
+    description: /tmp/handover.txt exists inside beacon-143 and belongs to the user nginx
+    type: file
+    source: vm/validate-handover.sh
+    points: 2

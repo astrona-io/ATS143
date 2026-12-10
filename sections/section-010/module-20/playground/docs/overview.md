@@ -1,44 +1,64 @@
 ---
 learning_objectives:
-- Resolve image names and move images between your store and a registry
+- Print only the log lines you need with podman logs
+- Run a command inside a container as another user with podman exec
+- Attach to a container and detach without stopping it
+- Copy files between the host and a container with podman cp
 ---
-# Playground Guide: Images And Registries
+# Playground Guide: Working Inside Containers
 
-You work in a shell on a Fedora 45 virtual machine, logged in as `student`. Podman is installed, the images `quay.io/podman/hello:latest` and `docker.io/library/busybox:1.37.0` are in your store, and a registry runs on `localhost:5000`. Keep this shell open while you work through the pages of the module.
+You work in a shell on a Fedora 45 virtual machine, logged in as `student`. Podman is installed, and the images `docker.io/library/nginx:1.30.8-alpine` and `docker.io/library/busybox:1.37.0` are in your store. Keep this shell open while you work through the pages of the module.
 
-## Read the registry settings
+## Filter the logs
+
+Start a busybox container named `probe` that writes a few lines, then read them in different ways:
 
 ```sh
-grep -v '^#' /etc/containers/registries.conf | grep -v '^$'
-ls /etc/containers/registries.conf.d/
-grep -m3 busybox /etc/containers/registries.conf.d/000-shortnames.conf
-cat /etc/containers/registries.conf.d/50-lab-registry.conf
-podman info --format '{{range index .Registries "search"}}{{.}}{{"\n"}}{{end}}'
+podman run -d --name probe docker.io/library/busybox:1.37.0 \
+  sh -c 'echo "INFO probe started"; echo "ERROR sensor 7 offline"; echo "INFO waiting"; sleep 3600'
+podman logs -t probe
+podman logs --tail 1 probe
+podman logs --since 10m probe 2>&1 | grep ERROR
+podman inspect --format '{{.HostConfig.LogConfig.Type}}' probe
 ```
 
-## List images and use names
+## Exec as another user
+
+Start nginx as `beacon` and run commands inside it with another user, folder and variable:
 
 ```sh
-podman images
-podman images --digests
-podman run --rm busybox:1.37.0 echo short name found in the store
+podman run -d --name beacon -p 8080:80 docker.io/library/nginx:1.30.8-alpine
+podman exec -u nginx -w /tmp -e GREETING=hello beacon sh -c 'echo $GREETING > note.txt; pwd; id'
+podman exec beacon stat -c '%U %n' /tmp/note.txt
+podman exec beacon nosuchcommand; echo "exit code: $?"
 ```
 
-## Tag, push and pull back
+## Attach and detach
+
+Start a shell as the main program of `cargo` and attach to it:
 
 ```sh
-podman tag docker.io/library/busybox:1.37.0 localhost:5000/tools/busybox:1.37.0
-podman push localhost:5000/tools/busybox:1.37.0
-curl -s http://localhost:5000/v2/_catalog
-curl -s http://localhost:5000/v2/tools/busybox/tags/list
-podman rmi localhost:5000/tools/busybox:1.37.0
-podman pull localhost:5000/tools/busybox:1.37.0
-podman images
+podman run -dit --name cargo docker.io/library/busybox:1.37.0 sh
+podman attach cargo
+```
+
+Type `echo hello`, then press ctrl-p and ctrl-q to detach. `podman ps` still shows `cargo` as `Up`.
+
+## Copy files in and out
+
+```sh
+mkdir -p ~/beacon
+echo '<h1>beacon online</h1>' > ~/beacon/status.html
+podman cp ~/beacon/status.html beacon:/usr/share/nginx/html/status.html
+curl -s http://localhost:8080/status.html
+podman cp beacon:/etc/nginx/conf.d/default.conf ~/beacon/default.conf
+podman diff beacon
+podman rm -f probe beacon cargo
 ```
 
 ## Common pitfalls
 
 > [!WARNING]
-> - Tag an image with the target registry before you push it.
-> - `podman rmi` with an image ID removes every name of the image.
-> - Scripts need fully qualified names; a short name cannot prompt without a terminal.
+> - `podman logs -n` means `--names`; use `--tail` for a line count.
+> - `exit` in an attached shell stops the container. Detach with ctrl-p, ctrl-q.
+> - A `podman cp` path without the container name and a colon is a host path.

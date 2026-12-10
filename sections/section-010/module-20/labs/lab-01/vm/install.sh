@@ -241,11 +241,12 @@ wait_as_student() {
   return 1
 }
 ASTRONA_LAB_FILE
-write_file 0644 bootstrap/setup.sh <<'ASTRONA_LAB_FILE'
+write_file 0755 bootstrap/setup.sh <<'ASTRONA_LAB_FILE'
 #!/usr/bin/env bash
 # Lab: Fedora 45 with the pinned Podman, a systemd user session for student,
-# hello (quay.io) and busybox (docker.io) in the rootless store, and an empty
-# lab registry on localhost:5000.
+# nginx and busybox in the rootless store, the running containers beacon-143
+# (nginx on host port 8243) and probe-143 (busybox that wrote five log lines),
+# and the page ~/beacon-143/status.html on the host.
 set -euo pipefail
 lab="ats-143-lab-010-02-01"
 if [[ "$(cat /etc/astrona-lab 2>/dev/null)" != "$lab" ]]; then
@@ -255,13 +256,19 @@ fi
 source "$(dirname "$0")/helpers.sh"
 install_podman
 enable_linger
-preload_image "$IMAGE_HELLO" "$IMAGE_BUSYBOX"
-start_lab_registry
+preload_image "$IMAGE_NGINX" "$IMAGE_BUSYBOX"
+as_student podman rm -f --ignore -t 0 beacon-143 probe-143 >/dev/null
+as_student rm -rf /home/student/beacon-143 /home/student/probe-143
+as_student podman run -d --name beacon-143 -p 8243:80 "${IMAGE_NGINX%@*}" >/dev/null
+as_student podman run -d --name probe-143 "${IMAGE_BUSYBOX%@*}" sh -c \
+  'echo "INFO probe-143 started"; echo "ERROR sensor 7 offline"; echo "INFO retry 1"; echo "ERROR sensor 9 offline"; echo "INFO waiting"; exec sleep 86400' >/dev/null
+printf '<h1>beacon-143 online</h1>\n' | write_student_file beacon-143/status.html
+wait_as_student 30 curl -fsS --max-time 2 http://127.0.0.1:8243/
 ASTRONA_LAB_FILE
-write_file 0644 solution/apply.sh <<'ASTRONA_LAB_FILE'
+write_file 0755 solution/apply.sh <<'ASTRONA_LAB_FILE'
 #!/usr/bin/env bash
-# Reference solution: tag both images for localhost:5000, push them and
-# remove the two localhost:5000 names again.
+# Reference solution: copy the page into beacon-143, copy its default.conf out,
+# save the ERROR lines of probe-143 and create /tmp/handover.txt as nginx.
 set -euo pipefail
 lab="ats-143-lab-010-02-01"
 if [[ "$(cat /etc/astrona-lab 2>/dev/null)" != "$lab" ]]; then
@@ -269,11 +276,11 @@ if [[ "$(cat /etc/astrona-lab 2>/dev/null)" != "$lab" ]]; then
   exit 1
 fi
 source "$(dirname "$0")/../bootstrap/helpers.sh"
-as_student podman tag quay.io/podman/hello:latest localhost:5000/apps/hello-143:1.0
-as_student podman tag docker.io/library/busybox:1.37.0 localhost:5000/tools/busybox-143:1.37.0
-as_student podman push -q localhost:5000/apps/hello-143:1.0
-as_student podman push -q localhost:5000/tools/busybox-143:1.37.0
-as_student podman rmi localhost:5000/apps/hello-143:1.0 localhost:5000/tools/busybox-143:1.37.0 >/dev/null
+as_student podman cp /home/student/beacon-143/status.html beacon-143:/usr/share/nginx/html/status.html
+as_student podman cp beacon-143:/etc/nginx/conf.d/default.conf /home/student/beacon-143/default.conf
+as_student mkdir -p /home/student/probe-143
+as_student sh -c 'podman logs probe-143 2>&1 | grep ERROR > /home/student/probe-143/errors.log'
+as_student podman exec -u nginx beacon-143 touch /tmp/handover.txt
 ASTRONA_LAB_FILE
 write_file 0755 testing/check.py <<'ASTRONA_LAB_FILE'
 #!/usr/bin/env python3
@@ -436,47 +443,56 @@ if __name__ == '__main__':
 ASTRONA_LAB_FILE
 write_file 0644 testing/live.py <<'ASTRONA_LAB_FILE'
 # Live checks for ats-143-lab-010-02-01. Runs inside testing/check.py.
-# The registry on localhost:5000 must hold each source image under its new
-# name; the config digest of the pushed manifest is the source image ID.
-
-REGISTRY = 'http://127.0.0.1:5000/v2/'
-ACCEPT = [
-    'application/vnd.oci.image.manifest.v1+json',
-    'application/vnd.docker.distribution.manifest.v2+json',
-]
-HELLO = ('quay.io/podman/hello:latest', 'apps/hello-143', '1.0')
-BUSYBOX = ('docker.io/library/busybox:1.37.0', 'tools/busybox-143', '1.37.0')
+# Each outcome first needs the file or object the learner creates, so the
+# untouched lab fails every check.
 
 
-def registry(path, headers=()):
-    args = ['curl', '-fsS', '--max-time', '10']
-    for header in headers:
-        args += ['-H', header]
-    result = command(args + [REGISTRY + path], success=False)
-    assert result.returncode == 0, 'The registry on localhost:5000 has no ' + path.split('/manifests/')[0].split('/tags/')[0]
-    return json.loads(result.stdout)
+def running(name):
+    assert exists('container', name), 'Missing container ' + name
+    data = inspect('container', name)
+    assert data.get('State', {}).get('Running') is True, 'Container ' + name + ' must be running'
+    return data
 
 
-def pushed(source, repository, tag):
-    tags = registry(f'{repository}/tags/list').get('tags') or []
-    assert tag in tags, f'localhost:5000/{repository} has no tag {tag}'
-    manifest = registry(f'{repository}/manifests/{tag}', ['Accept: ' + ', '.join(ACCEPT)])
-    assert exists('image', source), 'Keep the image ' + source
-    expected = 'sha256:' + inspect('image', source)['Id']
-    assert manifest.get('config', {}).get('digest') == expected, f'localhost:5000/{repository}:{tag} is not {source}'
+def inside(path):
+    result = podman('exec', 'beacon-143', 'cat', path, success=False)
+    assert result.returncode == 0, 'Missing ' + path + ' inside beacon-143'
+    return result.stdout
 
 
-if wants('pushed-hello'):
-    pushed(*HELLO)
+if wants('status-page'):
+    running('beacon-143')
+    page = inside('/usr/share/nginx/html/status.html')
+    host = user_file('beacon-143/status.html')
+    assert host.strip(), '~/beacon-143/status.html is empty'
+    assert page == host, 'status.html inside beacon-143 differs from ~/beacon-143/status.html'
+    served = command(['curl', '-fsS', '--max-time', '5', 'http://127.0.0.1:8243/status.html'], success=False)
+    assert served.returncode == 0, 'http://localhost:8243/status.html does not answer'
+    assert served.stdout == host, 'http://localhost:8243/status.html does not serve ~/beacon-143/status.html'
 
-if wants('pushed-busybox'):
-    pushed(*BUSYBOX)
+if wants('default-conf'):
+    running('beacon-143')
+    copied = user_file('beacon-143/default.conf')
+    original = inside('/etc/nginx/conf.d/default.conf')
+    assert original.strip(), '/etc/nginx/conf.d/default.conf inside beacon-143 is empty'
+    assert copied == original, '~/beacon-143/default.conf differs from /etc/nginx/conf.d/default.conf in beacon-143'
 
-if wants('local-tags-removed'):
-    pushed(*HELLO)
-    pushed(*BUSYBOX)
-    for _, repository, tag in (HELLO, BUSYBOX):
-        assert not exists('image', f'localhost:5000/{repository}:{tag}'), f'Remove the name localhost:5000/{repository}:{tag} from your store'
+if wants('error-lines'):
+    saved = user_file('probe-143/errors.log')
+    assert exists('container', 'probe-143'), 'Missing container probe-143; keep it'
+    logs = podman('logs', 'probe-143', success=False)
+    assert logs.returncode == 0, 'podman logs probe-143 failed'
+    expected = [line for line in (logs.stdout + logs.stderr).splitlines() if 'ERROR' in line]
+    assert expected, 'probe-143 has no ERROR lines in its logs'
+    lines = [line for line in saved.splitlines() if line.strip()]
+    assert not any('ERROR' not in line for line in lines), 'errors.log holds lines without ERROR'
+    assert sorted(lines) == sorted(expected), 'errors.log must hold every ERROR line of probe-143, each once'
+
+if wants('handover'):
+    running('beacon-143')
+    owner = podman('exec', 'beacon-143', 'stat', '-c', '%U', '/tmp/handover.txt', success=False)
+    assert owner.returncode == 0, 'Missing /tmp/handover.txt inside beacon-143'
+    assert owner.stdout.strip() == 'nginx', '/tmp/handover.txt must belong to nginx, not ' + owner.stdout.strip()
 ASTRONA_LAB_FILE
 write_file 0644 testing/requirements.json <<'ASTRONA_LAB_FILE'
 {
@@ -543,21 +559,28 @@ fi
 lab_directory="$(cd "$(dirname "$0")" && pwd)"
 python3 "$lab_directory/testing/check.py" "$@"
 ASTRONA_LAB_FILE
-write_file 0755 validation/validate-local-tags-removed.sh <<'ASTRONA_LAB_FILE'
+write_file 0755 validation/validate-default-conf.sh <<'ASTRONA_LAB_FILE'
 #!/usr/bin/env bash
 # Grades the outcome this file is named after (validate-<outcome>.sh).
 set -euo pipefail
 outcome="$(basename "$0" .sh)"
 exec bash "$(cd "$(dirname "$0")/.." && pwd)/validate.sh" "${outcome#validate-}"
 ASTRONA_LAB_FILE
-write_file 0755 validation/validate-pushed-busybox.sh <<'ASTRONA_LAB_FILE'
+write_file 0755 validation/validate-error-lines.sh <<'ASTRONA_LAB_FILE'
 #!/usr/bin/env bash
 # Grades the outcome this file is named after (validate-<outcome>.sh).
 set -euo pipefail
 outcome="$(basename "$0" .sh)"
 exec bash "$(cd "$(dirname "$0")/.." && pwd)/validate.sh" "${outcome#validate-}"
 ASTRONA_LAB_FILE
-write_file 0755 validation/validate-pushed-hello.sh <<'ASTRONA_LAB_FILE'
+write_file 0755 validation/validate-handover.sh <<'ASTRONA_LAB_FILE'
+#!/usr/bin/env bash
+# Grades the outcome this file is named after (validate-<outcome>.sh).
+set -euo pipefail
+outcome="$(basename "$0" .sh)"
+exec bash "$(cd "$(dirname "$0")/.." && pwd)/validate.sh" "${outcome#validate-}"
+ASTRONA_LAB_FILE
+write_file 0755 validation/validate-status-page.sh <<'ASTRONA_LAB_FILE'
 #!/usr/bin/env bash
 # Grades the outcome this file is named after (validate-<outcome>.sh).
 set -euo pipefail

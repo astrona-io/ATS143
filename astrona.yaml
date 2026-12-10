@@ -13,8 +13,8 @@ training:
   id: ATS143
   title: 'Podman Fundamentals: Containers And Images'
   maturity: alpha
-  description: Run and inspect containers, name, push and remove images, use Docker habits and Compose
-    files with Podman, and free disk space safely.
+  description: Run, inspect and limit containers, look inside, move and push images to public and private
+    registries, use Docker habits and Compose files with Podman, and free disk space safely.
 modules:
 - id: module-intro
   title: Introduction
@@ -37,7 +37,7 @@ modules:
   description: Run, list, inspect, stop, start and remove containers, and read their logs and processes.
   content:
   - type: reading
-    title: Containers And Images
+    title: Running Containers
     path: sections/section-010/00-introduction.md
   - type: reading
     title: Running Containers
@@ -86,25 +86,177 @@ modules:
     question_count: 8
     pass_score: 70
 - id: module-010-02
+  title: Working Inside Containers
+  description: Filter container logs, run commands as another user with podman exec, attach and detach,
+    and copy files in and out with podman cp.
+  content:
+  - type: reading
+    title: Working Inside Containers
+    path: sections/section-010/module-20/course-000.md
+  - type: reading
+    title: Logs And Exec In Depth
+    path: sections/section-010/module-20/course-010-logs-and-exec.md
+  - type: reading
+    title: Attach And Detach
+    path: sections/section-010/module-20/course-020-attach-and-detach.md
+  - type: reading
+    title: Copy Files In And Out
+    path: sections/section-010/module-20/course-030-copy-files.md
+  - type: reading
+    title: Copy Files, Filter Logs And Exec As Another User — Task
+    path: sections/section-010/module-20/labs/lab-01/question.md
+  - type: lab
+    title: Copy Files, Filter Logs And Exec As Another User
+    path: sections/section-010/module-20/labs/lab-01
+    difficulty: beginner
+    estimated_duration: 15m
+    topic: podman-run
+    task_kind: build
+    learning_goals:
+    - Copy files between the host and a container with podman cp, save only the error lines of a log and
+      run a command as another user with podman exec.
+    tags:
+    - podman
+    - podman-run
+    resources:
+    - name: podman-cp(1)
+      url: https://docs.podman.io/en/latest/markdown/podman-cp.1.html
+    - name: podman-logs(1)
+      url: https://docs.podman.io/en/latest/markdown/podman-logs.1.html
+    - name: podman-exec(1)
+      url: https://docs.podman.io/en/latest/markdown/podman-exec.1.html
+    - name: podman-attach(1)
+      url: https://docs.podman.io/en/latest/markdown/podman-attach.1.html
+  - type: reading
+    title: Copy Files, Filter Logs And Exec As Another User — Solution
+    path: sections/section-010/module-20/labs/lab-01/solution.md
+  - type: reading
+    title: Summary
+    path: sections/section-010/module-20/course-100-summary.md
+  - type: quiz
+    title: Working Inside Containers Knowledge Check
+    path: sections/section-010/module-20/quiz.yaml
+    question_count: 7
+    pass_score: 70
+- id: module-010-03
+  title: Environment, Entrypoint And Command
+  description: Set environment variables with -e and --env-file, learn which value wins, and read and
+    replace the entrypoint and the command of an image.
+  content:
+  - type: reading
+    title: Environment, Entrypoint And Command
+    path: sections/section-010/module-30/course-000.md
+  - type: reading
+    title: Environment Variables
+    path: sections/section-010/module-30/course-010-environment.md
+  - type: reading
+    title: Entrypoint And Command
+    path: sections/section-010/module-30/course-020-entrypoint-and-command.md
+  - type: reading
+    title: Set Environment Variables And Override An Entrypoint — Task
+    path: sections/section-010/module-30/labs/lab-01/question.md
+  - type: lab
+    title: Set Environment Variables And Override An Entrypoint
+    path: sections/section-010/module-30/labs/lab-01
+    difficulty: beginner
+    estimated_duration: 15m
+    topic: podman-run
+    task_kind: build
+    learning_goals:
+    - Set environment variables from an env file and with -e, keep the entrypoint of an image and replace
+      it with --entrypoint.
+    tags:
+    - podman
+    - podman-run
+    resources:
+    - name: podman-run(1)
+      url: https://docs.podman.io/en/latest/markdown/podman-run.1.html
+    - name: podman-image-inspect(1)
+      url: https://docs.podman.io/en/latest/markdown/podman-image-inspect.1.html
+  - type: reading
+    title: Set Environment Variables And Override An Entrypoint — Solution
+    path: sections/section-010/module-30/labs/lab-01/solution.md
+  - type: reading
+    title: Summary
+    path: sections/section-010/module-30/course-100-summary.md
+  - type: quiz
+    title: Environment, Entrypoint And Command Knowledge Check
+    path: sections/section-010/module-30/quiz.yaml
+    question_count: 7
+    pass_score: 70
+- id: module-010-04
+  title: Restart Policies And Resource Limits
+  description: Keep containers running with restart policies and podman-restart.service, and limit, read
+    and change their memory and CPU use.
+  content:
+  - type: reading
+    title: Restart Policies And Resource Limits
+    path: sections/section-010/module-40/course-000.md
+  - type: reading
+    title: Restart Policies
+    path: sections/section-010/module-40/course-010-restart-policies.md
+  - type: reading
+    title: Memory And CPU Limits
+    path: sections/section-010/module-40/course-020-memory-and-cpu.md
+  - type: reading
+    title: Keep Containers Running And Limit Their Resources — Task
+    path: sections/section-010/module-40/labs/lab-01/question.md
+  - type: lab
+    title: Keep Containers Running And Limit Their Resources
+    path: sections/section-010/module-40/labs/lab-01
+    difficulty: beginner
+    estimated_duration: 15m
+    topic: podman-run
+    task_kind: build
+    learning_goals:
+    - Run nginx with the restart policy always, enable podman-restart.service for the user, run valkey
+      with memory and CPU limits and lower the memory limit of a running container.
+    tags:
+    - podman
+    - podman-run
+    resources:
+    - name: podman-run(1)
+      url: https://docs.podman.io/en/latest/markdown/podman-run.1.html
+    - name: podman-update(1)
+      url: https://docs.podman.io/en/latest/markdown/podman-update.1.html
+    - name: podman-start(1)
+      url: https://docs.podman.io/en/latest/markdown/podman-start.1.html
+    - name: podman-stats(1)
+      url: https://docs.podman.io/en/latest/markdown/podman-stats.1.html
+  - type: reading
+    title: Keep Containers Running And Limit Their Resources — Solution
+    path: sections/section-010/module-40/labs/lab-01/solution.md
+  - type: reading
+    title: Summary
+    path: sections/section-010/module-40/course-100-summary.md
+  - type: quiz
+    title: Restart Policies And Resource Limits Knowledge Check
+    path: sections/section-010/module-40/quiz.yaml
+    question_count: 7
+    pass_score: 70
+- id: module-020-01
   title: Images And Registries
   description: Fully qualified and short image names, registries.conf, and pulling, tagging, pushing and
     removing images.
   content:
   - type: reading
     title: Images And Registries
-    path: sections/section-010/module-20/course-000.md
+    path: sections/section-020/00-introduction.md
+  - type: reading
+    title: Images And Registries
+    path: sections/section-020/module-10/course-000.md
   - type: reading
     title: Image Names And Short Names
-    path: sections/section-010/module-20/course-010-image-names.md
+    path: sections/section-020/module-10/course-010-image-names.md
   - type: reading
     title: Tag, Push And Remove
-    path: sections/section-010/module-20/course-020-tag-push-remove.md
+    path: sections/section-020/module-10/course-020-tag-push-remove.md
   - type: reading
     title: Push Images From Two Registries To The Lab Registry — Task
-    path: sections/section-010/module-20/labs/lab-01/question.md
+    path: sections/section-020/module-10/labs/lab-01/question.md
   - type: lab
     title: Push Images From Two Registries To The Lab Registry
-    path: sections/section-010/module-20/labs/lab-01
+    path: sections/section-020/module-10/labs/lab-01
     difficulty: beginner
     estimated_duration: 15m
     topic: podman-images
@@ -125,38 +277,197 @@ modules:
       url: https://docs.podman.io/en/latest/markdown/podman-rmi.1.html
   - type: reading
     title: Push Images From Two Registries To The Lab Registry — Solution
-    path: sections/section-010/module-20/labs/lab-01/solution.md
+    path: sections/section-020/module-10/labs/lab-01/solution.md
   - type: reading
     title: Summary
-    path: sections/section-010/module-20/course-100-summary.md
+    path: sections/section-020/module-10/course-100-summary.md
   - type: quiz
     title: Images And Registries Knowledge Check
-    path: sections/section-010/module-20/quiz.yaml
+    path: sections/section-020/module-10/quiz.yaml
     question_count: 7
     pass_score: 70
-- id: module-010-03
-  title: Coming From Docker
-  description: Docker habits in Podman, Compose files with podman compose, and the Docker-compatible API
-    socket.
+- id: module-020-02
+  title: Look Inside An Image
+  description: Read the configuration, digests, layers and build steps of an image with podman image inspect
+    and podman history, and read images on a registry with skopeo without pulling them.
   content:
   - type: reading
+    title: Look Inside An Image
+    path: sections/section-020/module-20/course-000.md
+  - type: reading
+    title: Image Inspect And History
+    path: sections/section-020/module-20/course-010-image-inspect-and-history.md
+  - type: reading
+    title: Inspect Without Pulling
+    path: sections/section-020/module-20/course-020-inspect-without-pulling.md
+  - type: reading
+    title: Read Image Settings Locally And On A Registry — Task
+    path: sections/section-020/module-20/labs/lab-01/question.md
+  - type: lab
+    title: Read Image Settings Locally And On A Registry
+    path: sections/section-020/module-20/labs/lab-01
+    difficulty: beginner
+    estimated_duration: 15m
+    topic: podman-images
+    task_kind: build
+    learning_goals:
+    - Read the exposed port and stop signal of an image with podman image inspect, and the labels and
+      digest of a registry image with skopeo inspect without pulling it.
+    tags:
+    - podman
+    - podman-images
+    resources:
+    - name: podman-image-inspect(1)
+      url: https://docs.podman.io/en/latest/markdown/podman-image-inspect.1.html
+    - name: podman-history(1)
+      url: https://docs.podman.io/en/latest/markdown/podman-history.1.html
+    - name: skopeo-inspect(1)
+      url: https://github.com/containers/skopeo/blob/main/docs/skopeo-inspect.1.md
+    - name: skopeo-list-tags(1)
+      url: https://github.com/containers/skopeo/blob/main/docs/skopeo-list-tags.1.md
+  - type: reading
+    title: Read Image Settings Locally And On A Registry — Solution
+    path: sections/section-020/module-20/labs/lab-01/solution.md
+  - type: reading
+    title: Summary
+    path: sections/section-020/module-20/course-100-summary.md
+  - type: quiz
+    title: Look Inside An Image Knowledge Check
+    path: sections/section-020/module-20/quiz.yaml
+    question_count: 7
+    pass_score: 70
+- id: module-020-03
+  title: Private Registries
+  description: Log in with podman login and --password-stdin, find the auth.json file, log out, and trust
+    a private certificate authority with certs.d instead of switching off TLS verification.
+  content:
+  - type: reading
+    title: Private Registries
+    path: sections/section-020/module-30/course-000.md
+  - type: reading
+    title: Log In And Credentials
+    path: sections/section-020/module-30/course-010-log-in-and-credentials.md
+  - type: reading
+    title: TLS And Certificates
+    path: sections/section-020/module-30/course-020-tls-and-certificates.md
+  - type: reading
+    title: Trust A Private Registry And Push With TLS Verification — Task
+    path: sections/section-020/module-30/labs/lab-01/question.md
+  - type: lab
+    title: Trust A Private Registry And Push With TLS Verification
+    path: sections/section-020/module-30/labs/lab-01
+    difficulty: beginner
+    estimated_duration: 15m
+    topic: podman-images
+    task_kind: build
+    learning_goals:
+    - Trust a private certificate authority for one registry with certs.d, log in with --password-stdin
+      and push an image with TLS verification on.
+    tags:
+    - podman
+    - podman-images
+    resources:
+    - name: podman-login(1)
+      url: https://docs.podman.io/en/latest/markdown/podman-login.1.html
+    - name: podman-logout(1)
+      url: https://docs.podman.io/en/latest/markdown/podman-logout.1.html
+    - name: podman-push(1)
+      url: https://docs.podman.io/en/latest/markdown/podman-push.1.html
+    - name: containers-auth.json(5)
+      url: https://github.com/containers/image/blob/main/docs/containers-auth.json.5.md
+    - name: containers-certs.d(5)
+      url: https://github.com/containers/image/blob/main/docs/containers-certs.d.5.md
+  - type: reading
+    title: Trust A Private Registry And Push With TLS Verification — Solution
+    path: sections/section-020/module-30/labs/lab-01/solution.md
+  - type: reading
+    title: Summary
+    path: sections/section-020/module-30/course-100-summary.md
+  - type: quiz
+    title: Private Registries Knowledge Check
+    path: sections/section-020/module-30/quiz.yaml
+    question_count: 7
+    pass_score: 70
+- id: module-020-04
+  title: Save, Load And Multi-Arch Manifests
+  description: Move images as archive files with podman save and podman load, and publish one image name
+    for several platforms with podman manifest.
+  content:
+  - type: reading
+    title: Save, Load And Multi-Arch Manifests
+    path: sections/section-020/module-40/course-000.md
+  - type: reading
+    title: Save And Load Images
+    path: sections/section-020/module-40/course-010-save-and-load.md
+  - type: reading
+    title: Multi-Arch Manifests
+    path: sections/section-020/module-40/course-020-multi-arch-manifests.md
+  - type: reading
+    title: Move Images As Archives And Push A Multi-Arch Manifest List — Task
+    path: sections/section-020/module-40/labs/lab-01/question.md
+  - type: lab
+    title: Move Images As Archives And Push A Multi-Arch Manifest List
+    path: sections/section-020/module-40/labs/lab-01
+    difficulty: beginner
+    estimated_duration: 20m
+    topic: podman-images
+    task_kind: build
+    learning_goals:
+    - Save two images into one docker-archive file, load an image from an archive, and build and push
+      a manifest list of an amd64 and an arm64 image.
+    tags:
+    - podman
+    - podman-images
+    resources:
+    - name: podman-save(1)
+      url: https://docs.podman.io/en/latest/markdown/podman-save.1.html
+    - name: podman-load(1)
+      url: https://docs.podman.io/en/latest/markdown/podman-load.1.html
+    - name: podman-manifest-create(1)
+      url: https://docs.podman.io/en/latest/markdown/podman-manifest-create.1.html
+    - name: podman-manifest-add(1)
+      url: https://docs.podman.io/en/latest/markdown/podman-manifest-add.1.html
+    - name: podman-manifest-inspect(1)
+      url: https://docs.podman.io/en/latest/markdown/podman-manifest-inspect.1.html
+    - name: podman-manifest-push(1)
+      url: https://docs.podman.io/en/latest/markdown/podman-manifest-push.1.html
+  - type: reading
+    title: Move Images As Archives And Push A Multi-Arch Manifest List — Solution
+    path: sections/section-020/module-40/labs/lab-01/solution.md
+  - type: reading
+    title: Summary
+    path: sections/section-020/module-40/course-100-summary.md
+  - type: quiz
+    title: Save, Load And Multi-Arch Manifests Knowledge Check
+    path: sections/section-020/module-40/quiz.yaml
+    question_count: 7
+    pass_score: 70
+- id: module-030-01
+  title: Coming From Docker
+  description: Docker habits in Podman, Compose files with podman compose, the Docker-compatible API
+    socket and the choice of compose provider.
+  content:
+  - type: reading
+    title: Docker And Housekeeping
+    path: sections/section-030/00-introduction.md
+  - type: reading
     title: Coming From Docker
-    path: sections/section-010/module-30/course-000.md
+    path: sections/section-030/module-10/course-000.md
   - type: reading
     title: Docker Habits In Podman
-    path: sections/section-010/module-30/course-010-docker-habits.md
+    path: sections/section-030/module-10/course-010-docker-habits.md
   - type: reading
     title: Compose Files With Podman
-    path: sections/section-010/module-30/course-020-compose.md
+    path: sections/section-030/module-10/course-020-compose.md
   - type: reading
     title: The Docker-Compatible API Socket
-    path: sections/section-010/module-30/course-030-api-socket.md
+    path: sections/section-030/module-10/course-030-api-socket.md
   - type: reading
     title: Run A Compose Project And The Docker API With Podman — Task
-    path: sections/section-010/module-30/labs/lab-01/question.md
+    path: sections/section-030/module-10/labs/lab-01/question.md
   - type: lab
     title: Run A Compose Project And The Docker API With Podman
-    path: sections/section-010/module-30/labs/lab-01
+    path: sections/section-030/module-10/labs/lab-01
     difficulty: intermediate
     estimated_duration: 15m
     topic: podman-compose
@@ -173,35 +484,38 @@ modules:
       url: https://docs.podman.io/en/latest/markdown/podman-system-service.1.html
   - type: reading
     title: Run A Compose Project And The Docker API With Podman — Solution
-    path: sections/section-010/module-30/labs/lab-01/solution.md
+    path: sections/section-030/module-10/labs/lab-01/solution.md
+  - type: reading
+    title: Choose A Compose Provider
+    path: sections/section-030/module-10/course-040-compose-providers.md
   - type: reading
     title: Summary
-    path: sections/section-010/module-30/course-100-summary.md
+    path: sections/section-030/module-10/course-100-summary.md
   - type: quiz
     title: Coming From Docker Knowledge Check
-    path: sections/section-010/module-30/quiz.yaml
-    question_count: 7
+    path: sections/section-030/module-10/quiz.yaml
+    question_count: 8
     pass_score: 70
-- id: module-010-04
+- id: module-030-02
   title: Cleaning Up
   description: Measure disk use, prune stopped containers and dangling images safely, and know what podman
     system reset deletes.
   content:
   - type: reading
     title: Cleaning Up
-    path: sections/section-010/module-40/course-000.md
+    path: sections/section-030/module-20/course-000.md
   - type: reading
     title: Where The Space Goes
-    path: sections/section-010/module-40/course-010-disk-usage.md
+    path: sections/section-030/module-20/course-010-disk-usage.md
   - type: reading
     title: Prune Safely
-    path: sections/section-010/module-40/course-020-prune.md
+    path: sections/section-030/module-20/course-020-prune.md
   - type: reading
     title: Free Disk Space Without Losing Work — Task
-    path: sections/section-010/module-40/labs/lab-01/question.md
+    path: sections/section-030/module-20/labs/lab-01/question.md
   - type: lab
     title: Free Disk Space Without Losing Work
-    path: sections/section-010/module-40/labs/lab-01
+    path: sections/section-030/module-20/labs/lab-01
     difficulty: beginner
     estimated_duration: 10m
     topic: podman-prune
@@ -223,16 +537,16 @@ modules:
       url: https://docs.podman.io/en/latest/markdown/podman-system-prune.1.html
   - type: reading
     title: Free Disk Space Without Losing Work — Solution
-    path: sections/section-010/module-40/labs/lab-01/solution.md
+    path: sections/section-030/module-20/labs/lab-01/solution.md
   - type: reading
     title: Reset Everything
-    path: sections/section-010/module-40/course-030-reset.md
+    path: sections/section-030/module-20/course-030-reset.md
   - type: reading
     title: Summary
-    path: sections/section-010/module-40/course-100-summary.md
+    path: sections/section-030/module-20/course-100-summary.md
   - type: quiz
     title: Cleaning Up Knowledge Check
-    path: sections/section-010/module-40/quiz.yaml
+    path: sections/section-030/module-20/quiz.yaml
     question_count: 8
     pass_score: 70
   - type: quiz

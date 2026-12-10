@@ -1,0 +1,3 @@
+# Look Inside An Image Playground
+
+This ungraded environment is a Fedora 45 virtual machine with SELinux enforcing and the pinned Podman 6.1.3 and skopeo. The learner works as `student`, who has a systemd user session and `docker.io/library/nginx:1.30.8-alpine` and `docker.io/library/busybox:1.37.0` preloaded in the rootless store. The bootstrap starts the lab registry on `localhost:5000` (plain HTTP, root container), builds `localhost:5000/tools/probe:2.1` from busybox with two labels in the root store, pushes it and removes it locally, so the image exists only on the registry. The guide in `docs/overview.md` holds a complete exercise. The configuration has no submission or grading fields. Runtime verification is pending.

@@ -1,9 +1,10 @@
-# Free Disk Space Without Losing Work
+# Keep Containers Running And Limit Their Resources
 
-You work as `student` on a Fedora 45 machine with Podman installed. The store holds leftovers from earlier work: stopped containers, images left without a name by rebuilds of `localhost/app-143:latest`, and the image `docker.io/valkey/valkey:9.2.1-alpine`, which nothing uses any more. The container `svc-143` serves traffic, and the image `localhost/keep-143:1.0` is kept on purpose.
+You work as `student` on a Fedora 45 machine with Podman installed. The images `docker.io/library/nginx:1.30.8-alpine`, `docker.io/library/busybox:1.37.0` and `docker.io/valkey/valkey:9.2.1-alpine` are in your store. The container `probe-143` runs from busybox without any limits.
 
-1. Remove every stopped container.
-2. Remove every dangling image.
-3. Remove the image `docker.io/valkey/valkey:9.2.1-alpine`.
+1. Run a container named `beacon-143` in the background from `docker.io/library/nginx:1.30.8-alpine`. Publish host port `8343` to container port `80`, and give it the restart policy `always`.
+2. Make sure your containers with a restart policy start again after the machine boots: enable `podman-restart.service` in the systemd user session of `student`.
+3. Run a container named `cargo-143` in the background from `docker.io/valkey/valkey:9.2.1-alpine`, limited to 256 MiB of memory and half of one processor.
+4. Lower the memory limit of the running container `probe-143` to 128 MiB.
 
-Done when no stopped container and no dangling image is left, and the valkey image is gone. Work as `student`, not as root. Keep `svc-143` running, and keep `localhost/keep-143:1.0`, `localhost/app-143:latest` and the image of `svc-143`.
+Done when `beacon-143` and `cargo-143` run with these settings, `podman-restart.service` is enabled for `student`, and `probe-143` has the new limit. Work as `student`, not as root, keep lingering on for `student`, and do not remove or create `probe-143` again.

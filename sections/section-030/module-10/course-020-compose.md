@@ -17,16 +17,20 @@ podman version 6.2.1
 podman-compose version 1.6.0
 ```
 
-This output comes from a Mac. On your playground the provider is `/usr/bin/podman-compose`, and the versions are those of the Fedora 45 packages. When both providers are installed, Podman uses the first one it finds in the list `compose_providers` of `containers.conf`.
+This output comes from a Mac. On your playground the provider is `/usr/bin/podman-compose`, and the versions are those of the Fedora 45 packages. When both providers are installed, Podman runs `docker-compose`, unless you choose the provider yourself.
 
 ## A Compose file
 
-Create a project folder with a file `compose.yaml`. This file describes a web server and a cache:
+Create a project folder and change into it:
 
 ```sh
 mkdir -p ~/shop
 cd ~/shop
-cat > compose.yaml <<'YAML'
+```
+
+Save this as `~/shop/compose.yaml`. It describes a web server and a cache:
+
+```yaml
 services:
   web:
     image: docker.io/library/nginx:1.30.8-alpine
@@ -34,7 +38,6 @@ services:
       - "8080:80"
   cache:
     image: docker.io/valkey/valkey:9.2.1-alpine
-YAML
 ```
 
 Each entry under `services` becomes one container. The project gets the name of its folder, here `shop`, unless you pass `-p <name>`.

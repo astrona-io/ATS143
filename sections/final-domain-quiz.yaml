@@ -30,25 +30,6 @@ questions:
     explanation: The ports are swapped and the container runs in the foreground.
   correct_option: b
   explanation: -d detaches, --name names the container, -p takes host:container.
-- id: ats143-final-q02
-  type: single_choice
-  difficulty: beginner
-  learning_objective: List containers.
-  source_readings:
-  - sections/section-010/module-10/course-010-run-and-list.md
-  prompt: Which command lists stopped containers as well as running ones?
-  options:
-  - id: a
-    text: podman ps
-    explanation: Without -a, only running containers are listed.
-  - id: b
-    text: podman images -a
-    explanation: This lists images, not containers.
-  - id: c
-    text: podman ps -a
-    explanation: Correct.
-  correct_option: c
-  explanation: -a shows all containers.
 - id: ats143-final-q03
   type: single_choice
   difficulty: beginner
@@ -68,25 +49,6 @@ questions:
     explanation: attach connects to the main process and takes no command.
   correct_option: a
   explanation: exec runs an extra process in a running container; -it gives it a terminal.
-- id: ats143-final-q04
-  type: single_choice
-  difficulty: intermediate
-  learning_objective: Read container settings.
-  source_readings:
-  - sections/section-010/module-10/course-020-look-inside.md
-  prompt: Which command prints only the full ID of the image that the container `web` runs from?
-  options:
-  - id: a
-    text: podman logs web
-    explanation: logs prints the output of the container.
-  - id: b
-    text: podman inspect --format '{{.Image}}' web
-    explanation: Correct.
-  - id: c
-    text: podman top web
-    explanation: top lists the processes inside the container.
-  correct_option: b
-  explanation: inspect prints the settings as JSON; --format picks one field.
 - id: ats143-final-q05
   type: single_choice
   difficulty: beginner
@@ -111,7 +73,7 @@ questions:
   difficulty: beginner
   learning_objective: Explain fully qualified image names.
   source_readings:
-  - sections/section-010/module-20/course-010-image-names.md
+  - sections/section-020/module-10/course-010-image-names.md
   prompt: Which part of `quay.io/podman/hello:latest` is the registry?
   options:
   - id: a
@@ -125,31 +87,12 @@ questions:
     explanation: That is the tag.
   correct_option: a
   explanation: A fully qualified name is registry/repository:tag.
-- id: ats143-final-q07
-  type: single_choice
-  difficulty: intermediate
-  learning_objective: Explain short-name resolution.
-  source_readings:
-  - sections/section-010/module-20/course-010-image-names.md
-  prompt: Why do scripts and Containerfiles use fully qualified image names?
-  options:
-  - id: a
-    text: Podman does not accept short names.
-    explanation: Podman accepts short names, resolved by registries.conf.
-  - id: b
-    text: A short name depends on registries.conf and can resolve to another registry or fail without a terminal.
-    explanation: Correct.
-  - id: c
-    text: Short names are slower to pull.
-    explanation: Speed is not the reason.
-  correct_option: b
-  explanation: Fully qualified names always point at the same registry.
 - id: ats143-final-q08
   type: single_choice
   difficulty: beginner
   learning_objective: Tag and push an image.
   source_readings:
-  - sections/section-010/module-20/course-020-tag-push-remove.md
+  - sections/section-020/module-10/course-020-tag-push-remove.md
   prompt: You want to push `docker.io/library/busybox:1.37.0` to `localhost:5000/tools/busybox:1.37.0`. What do you run first?
   options:
   - id: a
@@ -163,31 +106,12 @@ questions:
     explanation: Correct. Then push the new name.
   correct_option: c
   explanation: The name decides where podman push sends the image.
-- id: ats143-final-q09
-  type: single_choice
-  difficulty: intermediate
-  learning_objective: Remove an image name.
-  source_readings:
-  - sections/section-010/module-20/course-020-tag-push-remove.md
-  prompt: An image has two names. What does `podman rmi` with one of them do?
-  options:
-  - id: a
-    text: It removes that name; the image stays under the other name.
-    explanation: Correct.
-  - id: b
-    text: It removes the image and both names.
-    explanation: Only the last name removes the image itself.
-  - id: c
-    text: It fails because the image has two names.
-    explanation: rmi untags the name.
-  correct_option: a
-  explanation: The image data goes only when its last name goes and no container uses it.
 - id: ats143-final-q10
   type: single_choice
   difficulty: beginner
   learning_objective: Let docker commands run Podman.
   source_readings:
-  - sections/section-010/module-30/course-010-docker-habits.md
+  - sections/section-030/module-10/course-010-docker-habits.md
   prompt: How do you make `docker ps` run `podman ps` in your interactive shells?
   options:
   - id: a
@@ -206,7 +130,7 @@ questions:
   difficulty: beginner
   learning_objective: Run a Compose file with podman compose.
   source_readings:
-  - sections/section-010/module-30/course-020-compose.md
+  - sections/section-030/module-10/course-020-compose.md
   prompt: Which command stops and removes the containers and network that `podman compose up` created?
   options:
   - id: a
@@ -225,7 +149,7 @@ questions:
   difficulty: intermediate
   learning_objective: Turn on the rootless API socket.
   source_readings:
-  - sections/section-010/module-30/course-030-api-socket.md
+  - sections/section-030/module-10/course-030-api-socket.md
   prompt: Where does the rootless Podman API socket of your user live?
   options:
   - id: a
@@ -244,7 +168,7 @@ questions:
   difficulty: beginner
   learning_objective: Read disk use with podman system df.
   source_readings:
-  - sections/section-010/module-40/course-010-disk-usage.md
+  - sections/section-030/module-20/course-010-disk-usage.md
   prompt: In `podman system df`, what does the column RECLAIMABLE show?
   options:
   - id: a
@@ -258,31 +182,12 @@ questions:
     explanation: system df reports the store, not free disk space.
   correct_option: b
   explanation: RECLAIMABLE counts objects that are not ACTIVE.
-- id: ats143-final-q14
-  type: single_choice
-  difficulty: beginner
-  learning_objective: Free space with the prune commands.
-  source_readings:
-  - sections/section-010/module-40/course-020-prune.md
-  prompt: Which command removes all stopped containers and nothing else?
-  options:
-  - id: a
-    text: podman system prune
-    explanation: system prune also removes networks, dangling images and build cache.
-  - id: b
-    text: podman stop -a
-    explanation: This stops every running container and removes nothing.
-  - id: c
-    text: podman container prune
-    explanation: Correct.
-  correct_option: c
-  explanation: container prune removes every container that does not run.
 - id: ats143-final-q15
   type: single_choice
   difficulty: intermediate
   learning_objective: Explain the effect of -a on a prune.
   source_readings:
-  - sections/section-010/module-40/course-020-prune.md
+  - sections/section-030/module-20/course-020-prune.md
   prompt: Why can `podman system prune -a` remove images you need?
   options:
   - id: a
@@ -296,22 +201,117 @@ questions:
     explanation: Volumes need --volumes.
   correct_option: a
   explanation: Without -a, only dangling images are pruned.
-- id: ats143-final-q16
+- id: ats143-final-q17
   type: single_choice
   difficulty: beginner
-  learning_objective: Explain what podman system reset deletes.
+  learning_objective: Copy files between the host and a container with podman cp.
   source_readings:
-  - sections/section-010/module-40/course-030-reset.md
-  prompt: When is `podman system reset` the right command?
+  - sections/section-010/module-20/course-030-copy-files.md
+  prompt: The container `beacon` has crashed and is stopped. You need its file `/var/log/app.log` on the host. What do you do?
   options:
   - id: a
-    text: Before every podman pull.
-    explanation: A pull needs no reset.
+    text: podman cp beacon:/var/log/app.log ~/app.log
+    explanation: Correct. podman cp works on stopped containers too, because Podman reads the container's file system directly.
   - id: b
-    text: When the store is broken or the storage driver changes, after saving what you need.
+    text: podman exec beacon cat /var/log/app.log > ~/app.log
+    explanation: podman exec needs a running container and fails with exit code 125 here.
+  - id: c
+    text: podman attach beacon, then copy the file by hand
+    explanation: podman attach connects to the main program of a running container; it cannot reach a stopped one.
+  correct_option: a
+  explanation: podman cp copies in both directions, whether the container runs or has stopped.
+- id: ats143-final-q18
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Replace the entrypoint of an image with --entrypoint.
+  source_readings:
+  - sections/section-010/module-30/course-020-entrypoint-and-command.md
+  prompt: The image docker.io/library/nginx:1.30.8-alpine has the entrypoint /docker-entrypoint.sh and the command nginx -g "daemon off;". You run `podman run --rm --entrypoint nginx docker.io/library/nginx:1.30.8-alpine -v`. What runs in the container?
+  options:
+  - id: a
+    text: nginx -v
+    explanation: Correct. --entrypoint replaces the entrypoint and clears the command, so only -v is passed.
+  - id: b
+    text: /docker-entrypoint.sh nginx -v
+    explanation: That is what runs when you give nginx -v after the image name without --entrypoint.
+  - id: c
+    text: nginx -g "daemon off;" -v
+    explanation: --entrypoint clears the command of the image; it is not kept.
+  correct_option: a
+  explanation: Words after the image name replace the command, and --entrypoint replaces the entrypoint and clears the command.
+- id: ats143-final-q19
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Explain what happens when a container uses more memory than its limit.
+  source_readings:
+  - sections/section-010/module-40/course-020-memory-and-cpu.md
+  prompt: A container started with `--memory 32m` exits with code 137. Which field of `podman inspect` tells you that the memory limit was the reason?
+  options:
+  - id: a
+    text: .State.OOMKilled
+    explanation: Correct. It is true only when the kernel's OOM killer ended the container.
+  - id: b
+    text: .RestartCount
+    explanation: It counts restarts and says nothing about why the container ended.
+  - id: c
+    text: .HostConfig.Memory
+    explanation: It shows the limit that was set, not whether the container hit it.
+  correct_option: a
+  explanation: Exit code 137 means SIGKILL, which podman kill also sends; .State.OOMKilled names the OOM killer as the cause.
+- id: ats143-final-q20
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Read an image on a registry without pulling it.
+  source_readings:
+  - sections/section-020/module-20/course-020-inspect-without-pulling.md
+  prompt: After `skopeo inspect docker://localhost:5000/tools/probe:2.1` prints the labels of the image, what does `podman images localhost:5000/tools/probe` show?
+  options:
+  - id: a
+    text: Only the header line, because skopeo stores nothing in the container store.
+    explanation: Correct. skopeo inspect downloads only the manifest and configuration and prints them.
+  - id: b
+    text: The image with tag 2.1, because skopeo pulled it to read the labels.
+    explanation: skopeo inspect does not pull; podman pull would.
+  - id: c
+    text: The image with the tag <none>, because only its configuration was stored.
+    explanation: Nothing is written to the store, not even the configuration.
+  correct_option: a
+  explanation: skopeo has no container store of its own, so the store of your user is unchanged.
+- id: ats143-final-q21
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Trust a private certificate authority for one registry.
+  source_readings:
+  - sections/section-020/module-30/course-020-tls-and-certificates.md
+  prompt: '`podman login localhost:5443` fails with `x509: certificate signed by unknown authority`. You have the CA file of the registry. What keeps TLS verification on and fixes the login for your user?'
+  options:
+  - id: a
+    text: Copy the CA file to ~/.config/containers/certs.d/localhost:5443/ca.crt
+    explanation: Correct.
+  - id: b
+    text: Add insecure = true for localhost:5443 to registries.conf
+    explanation: This skips the certificate check instead of fixing it.
+  - id: c
+    text: Run podman login with --tls-verify=false
+    explanation: This also switches the check off; keep it for test registries.
+  correct_option: a
+  explanation: A .crt file in certs.d/<registry:port> makes Podman trust that CA for that one registry.
+- id: ats143-final-q22
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Write several images to one archive file with podman save.
+  source_readings:
+  - sections/section-020/module-40/course-010-save-and-load.md
+  prompt: You must carry busybox and hello to a machine without registry access in one file. Which command writes that file?
+  options:
+  - id: a
+    text: podman save --format oci-archive -o images.tar docker.io/library/busybox:1.37.0 quay.io/podman/hello:latest
+    explanation: The oci-archive format holds one image only.
+  - id: b
+    text: podman save -m -o images.tar docker.io/library/busybox:1.37.0 quay.io/podman/hello:latest
     explanation: Correct.
   - id: c
-    text: Whenever the disk is getting full.
-    explanation: Use the prune commands for disk space.
+    text: podman export -o images.tar docker.io/library/busybox:1.37.0
+    explanation: podman export writes the file system of a container and loses the layers and settings.
   correct_option: b
-  explanation: A reset deletes all containers, images and volumes of your user.
+  explanation: -m works with the default docker-archive format, and podman load -i reads the file back with the image names.

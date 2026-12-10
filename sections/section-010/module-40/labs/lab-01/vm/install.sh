@@ -244,9 +244,8 @@ ASTRONA_LAB_FILE
 write_file 0755 bootstrap/setup.sh <<'ASTRONA_LAB_FILE'
 #!/usr/bin/env bash
 # Lab: Fedora 45 with the pinned Podman, a systemd user session for student,
-# a running container svc-143, two exited containers, two dangling images
-# from rebuilds of localhost/app-143, the unused valkey image and the tag
-# localhost/keep-143:1.0 that must survive.
+# nginx, busybox and valkey in the rootless store, podman-restart.service
+# disabled for student, and a running container probe-143 without limits.
 set -euo pipefail
 lab="ats-143-lab-010-04-01"
 if [[ "$(cat /etc/astrona-lab 2>/dev/null)" != "$lab" ]]; then
@@ -257,23 +256,20 @@ source "$(dirname "$0")/helpers.sh"
 install_podman
 enable_linger
 preload_image "$IMAGE_NGINX" "$IMAGE_BUSYBOX" "$IMAGE_VALKEY"
-as_student podman rm -f --ignore svc-143 scratch-143-1 scratch-143-2 >/dev/null
-as_student podman run -d --name svc-143 "${IMAGE_NGINX%@*}" >/dev/null
-as_student podman run --name scratch-143-1 "${IMAGE_BUSYBOX%@*}" true
-as_student podman run --name scratch-143-2 "${IMAGE_BUSYBOX%@*}" sh -c 'echo done'
-as_student podman tag "${IMAGE_BUSYBOX%@*}" localhost/keep-143:1.0
-# Each build moves the name localhost/app-143:latest to a new image, so the
-# two earlier builds stay behind as dangling images.
-for version in 1 2 3; do
-  printf 'FROM %s\nRUN echo %s > /version-143\n' "${IMAGE_BUSYBOX%@*}" "$version" |
-    write_student_file build-143/Containerfile
-  as_student podman build -q -t localhost/app-143:latest /home/student/build-143 >/dev/null
-done
+as_student podman rm -f --ignore beacon-143 cargo-143 probe-143 >/dev/null
+as_student systemctl --user disable podman-restart.service >/dev/null 2>&1 || true
+as_student podman run -d --name probe-143 "${IMAGE_BUSYBOX%@*}" sleep 86400 >/dev/null
+# The grader checks that the learner updated this container and did not
+# create a new probe-143.
+mkdir -p /var/lib/astrona-lab
+as_student podman inspect --format '{{.Id}}' probe-143 > /var/lib/astrona-lab/probe-143.id
+chmod 0644 /var/lib/astrona-lab/probe-143.id
 ASTRONA_LAB_FILE
 write_file 0755 solution/apply.sh <<'ASTRONA_LAB_FILE'
 #!/usr/bin/env bash
-# Reference solution: prune stopped containers and dangling images, then
-# remove the unused valkey image by name.
+# Reference solution: run beacon-143 with the policy always, enable
+# podman-restart.service, run cargo-143 with limits and lower the memory
+# limit of probe-143.
 set -euo pipefail
 lab="ats-143-lab-010-04-01"
 if [[ "$(cat /etc/astrona-lab 2>/dev/null)" != "$lab" ]]; then
@@ -281,11 +277,12 @@ if [[ "$(cat /etc/astrona-lab 2>/dev/null)" != "$lab" ]]; then
   exit 1
 fi
 source "$(dirname "$0")/../bootstrap/helpers.sh"
-as_student podman container prune -f >/dev/null
-as_student podman image prune -f >/dev/null
-as_student podman rmi docker.io/valkey/valkey:9.2.1-alpine >/dev/null
+as_student podman run -d --name beacon-143 --restart always -p 8343:80 docker.io/library/nginx:1.30.8-alpine >/dev/null
+as_student systemctl --user enable podman-restart.service
+as_student podman run -d --name cargo-143 --memory 256m --cpus 0.5 docker.io/valkey/valkey:9.2.1-alpine >/dev/null
+as_student podman update --memory 128m probe-143 >/dev/null
 ASTRONA_LAB_FILE
-write_file 0755 testing/check.py <<'ASTRONA_LAB_FILE'
+write_file 0644 testing/check.py <<'ASTRONA_LAB_FILE'
 #!/usr/bin/env python3
 """Grade a Podman lab: object contracts, bounded behavior checks and live.py.
 
@@ -446,31 +443,47 @@ if __name__ == '__main__':
 ASTRONA_LAB_FILE
 write_file 0644 testing/live.py <<'ASTRONA_LAB_FILE'
 # Live checks for ats-143-lab-010-04-01. Runs inside testing/check.py.
-# Every outcome first needs svc-143 running and the named images kept,
-# so a prune with -a or a reset fails every check.
+# Each outcome first needs the learner's container, or a setting the
+# learner changes, so the untouched lab fails every outcome.
+
+NGINX = 'docker.io/library/nginx:1.30.8-alpine'
+VALKEY = 'docker.io/valkey/valkey:9.2.1-alpine'
+MIB = 1024 * 1024
 
 
-def kept():
-    assert exists('container', 'svc-143'), 'The running container svc-143 was removed'
-    assert inspect('container', 'svc-143').get('State', {}).get('Running') is True, 'Container svc-143 must keep running'
-    assert exists('image', 'localhost/keep-143:1.0'), 'The image localhost/keep-143:1.0 was removed; keep it'
-    assert exists('image', 'localhost/app-143:latest'), 'The image localhost/app-143:latest was removed; keep it'
-    assert exists('image', 'docker.io/library/nginx:1.30.8-alpine'), 'The image of svc-143 was removed'
+def container(name):
+    assert exists('container', name), 'Missing container ' + name
+    data = inspect('container', name)
+    assert data.get('State', {}).get('Running') is True, 'Container ' + name + ' must be running'
+    return data
 
 
-if wants('stopped-removed'):
-    kept()
-    stopped = podman('ps', '-a', '-q', '--filter', 'status=exited', '--filter', 'status=created').stdout.split()
-    assert not stopped, 'Stopped containers are left: ' + ' '.join(stopped)
+if wants('beacon-always'):
+    data = container('beacon-143')
+    assert data.get('ImageName') == NGINX, 'beacon-143 must run ' + NGINX
+    bindings = (data.get('HostConfig', {}).get('PortBindings') or {}).get('80/tcp') or []
+    assert any(str(b.get('HostPort')) == '8343' for b in bindings), 'beacon-143 must publish host port 8343 to container port 80'
+    policy = (data.get('HostConfig', {}).get('RestartPolicy') or {}).get('Name')
+    assert policy == 'always', 'beacon-143 must have the restart policy always, not ' + repr(policy)
 
-if wants('dangling-removed'):
-    kept()
-    dangling = podman('images', '-q', '--filter', 'dangling=true').stdout.split()
-    assert not dangling, 'Dangling images are left: ' + ' '.join(dangling)
+if wants('restart-on-boot'):
+    state = as_user(['systemctl', '--user', 'is-enabled', 'podman-restart.service'], success=False)
+    assert state.stdout.strip() == 'enabled', 'podman-restart.service is not enabled in the user session of student'
+    assert Path('/var/lib/systemd/linger/' + USER).exists(), 'Lingering must stay on for student'
+    assert exists('container', 'beacon-143'), 'Missing container beacon-143'
 
-if wants('unused-removed'):
-    kept()
-    assert not exists('image', 'docker.io/valkey/valkey:9.2.1-alpine'), 'The unused image docker.io/valkey/valkey:9.2.1-alpine still exists'
+if wants('cargo-limits'):
+    data = container('cargo-143')
+    assert data.get('ImageName') == VALKEY, 'cargo-143 must run ' + VALKEY
+    host = data.get('HostConfig', {})
+    assert host.get('Memory') == 256 * MIB, 'cargo-143 must have a memory limit of 256 MiB'
+    assert host.get('NanoCpus') == 500000000, 'cargo-143 must be limited to 0.5 CPUs'
+
+if wants('probe-memory'):
+    data = container('probe-143')
+    recorded = Path('/var/lib/astrona-lab/probe-143.id')
+    assert recorded.exists() and data.get('Id') == recorded.read_text().strip(), 'probe-143 was created again; change the limit of the existing container'
+    assert data.get('HostConfig', {}).get('Memory') == 128 * MIB, 'probe-143 must have a memory limit of 128 MiB'
 ASTRONA_LAB_FILE
 write_file 0644 testing/requirements.json <<'ASTRONA_LAB_FILE'
 {
@@ -537,21 +550,28 @@ fi
 lab_directory="$(cd "$(dirname "$0")" && pwd)"
 python3 "$lab_directory/testing/check.py" "$@"
 ASTRONA_LAB_FILE
-write_file 0755 validation/validate-dangling-removed.sh <<'ASTRONA_LAB_FILE'
+write_file 0755 validation/validate-beacon-always.sh <<'ASTRONA_LAB_FILE'
 #!/usr/bin/env bash
 # Grades the outcome this file is named after (validate-<outcome>.sh).
 set -euo pipefail
 outcome="$(basename "$0" .sh)"
 exec bash "$(cd "$(dirname "$0")/.." && pwd)/validate.sh" "${outcome#validate-}"
 ASTRONA_LAB_FILE
-write_file 0755 validation/validate-stopped-removed.sh <<'ASTRONA_LAB_FILE'
+write_file 0755 validation/validate-cargo-limits.sh <<'ASTRONA_LAB_FILE'
 #!/usr/bin/env bash
 # Grades the outcome this file is named after (validate-<outcome>.sh).
 set -euo pipefail
 outcome="$(basename "$0" .sh)"
 exec bash "$(cd "$(dirname "$0")/.." && pwd)/validate.sh" "${outcome#validate-}"
 ASTRONA_LAB_FILE
-write_file 0755 validation/validate-unused-removed.sh <<'ASTRONA_LAB_FILE'
+write_file 0755 validation/validate-probe-memory.sh <<'ASTRONA_LAB_FILE'
+#!/usr/bin/env bash
+# Grades the outcome this file is named after (validate-<outcome>.sh).
+set -euo pipefail
+outcome="$(basename "$0" .sh)"
+exec bash "$(cd "$(dirname "$0")/.." && pwd)/validate.sh" "${outcome#validate-}"
+ASTRONA_LAB_FILE
+write_file 0755 validation/validate-restart-on-boot.sh <<'ASTRONA_LAB_FILE'
 #!/usr/bin/env bash
 # Grades the outcome this file is named after (validate-<outcome>.sh).
 set -euo pipefail

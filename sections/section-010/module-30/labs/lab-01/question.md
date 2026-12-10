@@ -1,9 +1,9 @@
-# Run A Compose Project And The Docker API With Podman
+# Set Environment Variables And Override An Entrypoint
 
-You work as `student` on a Fedora 45 machine with Podman and `podman-compose` installed, and no Docker. A team moves from Docker to Podman. Their Compose file is `~/shop-143/compose.yaml`, and its images are in your store.
+You work as `student` on a Fedora 45 machine with Podman installed. The images `docker.io/library/nginx:1.30.8-alpine` and `docker.io/library/busybox:1.37.0` are in your store. The env file `~/cargo-143/app.env` holds the settings for a cargo container.
 
-1. Start every service of `~/shop-143/compose.yaml` in the background with `podman compose`, as the project `shop-143`.
-2. Turn on the Docker-compatible API socket of Podman for `student`, so that it answers now and after every restart.
-3. Make the command `docker` run `podman` in every new interactive shell of `student`, with an alias in `~/.bashrc`.
+1. Run a container named `cargo-143` in the background from `docker.io/library/busybox:1.37.0` with the command `sleep 3600`. It must get every variable from `~/cargo-143/app.env`, except that `CARGO_LIMIT` must be `80`. Do not change the file.
+2. Run a container named `beacon-143` in the background from `docker.io/library/nginx:1.30.8-alpine`, with host port `8343` published to container port `80`. Keep the entrypoint and the command of the image, and set `NGINX_ENTRYPOINT_QUIET_LOGS=1` so its log has no lines from `/docker-entrypoint.sh`.
+3. Run a container named `probe-143` from `docker.io/library/busybox:1.37.0` with the entrypoint `/bin/echo` and the two arguments `probe ready`. Keep the container after it exits.
 
-Done when the services `web` and `cache` run and the web service answers on port `8143`, the user socket answers `OK` on `/_ping`, and `~/.bashrc` holds the alias. Work as `student`, not as root, and do not change `compose.yaml`.
+Done when `cargo-143` and `beacon-143` are running with the settings above and `probe-143` has exited with code 0 after printing `probe ready`. Work as `student`, not as root, and do not build a new image.
